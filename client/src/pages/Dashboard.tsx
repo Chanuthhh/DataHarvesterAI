@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import StatsOverview from "@/components/StatsOverview";
-import ScrapersPanel from "@/components/ScrapersPanel";
+import CoursesPanel from "@/components/CoursesPanel";
 import DataQualityPanel from "@/components/DataQualityPanel";
 import ChatAssistant from "@/components/ChatAssistant";
 import QuickActions from "@/components/QuickActions";
@@ -53,7 +53,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Main Content Area */}
             <div className="lg:col-span-2 space-y-6">
-              <ScrapersPanel />
+              <CoursesPanel />
               <DataQualityPanel />
             </div>
 
