@@ -10,6 +10,9 @@ import Dashboard from "@/pages/Dashboard";
 import Courses from "@/pages/Courses";
 import LearningPaths from "@/pages/LearningPaths";
 import SkillAssessment from "@/pages/SkillAssessment";
+import AITutor from "@/pages/AITutor";
+import ProgressPage from "@/pages/Progress";
+import StudyGroups from "@/pages/StudyGroups";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -24,6 +27,9 @@ function Router() {
           <Route path="/courses" component={Courses} />
           <Route path="/learning-paths" component={LearningPaths} />
           <Route path="/skill-assessment" component={SkillAssessment} />
+          <Route path="/ai-tutor" component={AITutor} />
+          <Route path="/progress" component={ProgressPage} />
+          <Route path="/study-groups" component={StudyGroups} />
         </>
       )}
       <Route component={NotFound} />

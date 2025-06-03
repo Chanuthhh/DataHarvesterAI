@@ -1,0 +1,213 @@
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Users, MessageCircle, Calendar, Plus, Star, Clock } from "lucide-react";
+
+export default function StudyGroups() {
+  // Mock data for study groups since we don't have a backend endpoint yet
+  const studyGroups = [
+    {
+      id: 1,
+      name: "JavaScript Fundamentals",
+      description: "Learn JavaScript basics together with fellow beginners",
+      members: 12,
+      category: "Programming",
+      nextSession: "2024-06-04T18:00:00Z",
+      isJoined: true,
+      level: "Beginner"
+    },
+    {
+      id: 2,
+      name: "Data Science Study Circle",
+      description: "Explore data analysis and machine learning concepts",
+      members: 8,
+      category: "Data Science",
+      nextSession: "2024-06-05T19:30:00Z",
+      isJoined: false,
+      level: "Intermediate"
+    },
+    {
+      id: 3,
+      name: "UI/UX Design Workshop",
+      description: "Collaborative design sessions and portfolio reviews",
+      members: 15,
+      category: "Design",
+      nextSession: "2024-06-03T20:00:00Z",
+      isJoined: true,
+      level: "All Levels"
+    }
+  ];
+
+  return (
+    <div className="p-6">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Study Groups</h1>
+          <p className="text-slate-600">Learn together with peers and share knowledge</p>
+        </div>
+        <Button className="bg-blue-600 hover:bg-blue-700">
+          <Plus className="h-4 w-4 mr-2" />
+          Create Group
+        </Button>
+      </div>
+
+      {/* My Groups */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">My Study Groups</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {studyGroups.filter(group => group.isJoined).map((group) => (
+            <Card key={group.id} className="hover:shadow-lg transition-shadow border-slate-200">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="text-lg font-semibold text-slate-900">
+                      {group.name}
+                    </CardTitle>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <Badge variant="secondary" className="text-xs">
+                        {group.category}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {group.level}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex items-center text-yellow-500">
+                    <Star className="h-4 w-4 fill-current" />
+                    <span className="text-sm text-slate-600 ml-1">4.8</span>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-slate-600 mb-4">
+                  {group.description}
+                </p>
+                
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-sm text-slate-600">
+                    <div className="flex items-center">
+                      <Users className="h-4 w-4 mr-1" />
+                      {group.members} members
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-1" />
+                      Next: {new Date(group.nextSession).toLocaleDateString()}
+                    </div>
+                  </div>
+                  
+                  <div className="flex space-x-2">
+                    <Button className="flex-1" size="sm">
+                      <MessageCircle className="h-4 w-4 mr-2" />
+                      Join Discussion
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      Schedule
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Discover Groups */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Discover New Groups</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {studyGroups.filter(group => !group.isJoined).map((group) => (
+            <Card key={group.id} className="hover:shadow-lg transition-shadow border-slate-200">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="text-lg font-semibold text-slate-900">
+                      {group.name}
+                    </CardTitle>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <Badge variant="secondary" className="text-xs">
+                        {group.category}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {group.level}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-slate-600 mb-4">
+                  {group.description}
+                </p>
+                
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-sm text-slate-600">
+                    <div className="flex items-center">
+                      <Users className="h-4 w-4 mr-1" />
+                      {group.members} members
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-1" />
+                      Next: {new Date(group.nextSession).toLocaleDateString()}
+                    </div>
+                  </div>
+                  
+                  <Button className="w-full" variant="outline">
+                    Join Group
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Recent Activity */}
+      <div>
+        <h2 className="text-xl font-semibold text-slate-900 mb-4">Recent Group Activity</h2>
+        <Card>
+          <CardContent className="p-6">
+            <div className="space-y-4">
+              {[
+                {
+                  user: "Sarah Chen",
+                  action: "shared a resource in JavaScript Fundamentals",
+                  time: "2 hours ago",
+                  avatar: "SC"
+                },
+                {
+                  user: "Alex Rodriguez",
+                  action: "scheduled a new session for UI/UX Design Workshop",
+                  time: "4 hours ago",
+                  avatar: "AR"
+                },
+                {
+                  user: "Emily Johnson",
+                  action: "started a discussion about React best practices",
+                  time: "6 hours ago",
+                  avatar: "EJ"
+                }
+              ].map((activity, index) => (
+                <div key={index} className="flex items-start space-x-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-blue-100 text-blue-600 text-xs">
+                      {activity.avatar}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-slate-900">
+                      <span className="font-medium">{activity.user}</span> {activity.action}
+                    </p>
+                    <p className="text-xs text-slate-500">{activity.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
