@@ -82,7 +82,7 @@ export default function ChatAssistant() {
           <div className="w-8 h-8 bg-blue-600/10 rounded-lg flex items-center justify-center">
             <Bot className="text-blue-600 h-5 w-5" />
           </div>
-          <CardTitle className="font-semibold text-slate-900">AI Data Assistant</CardTitle>
+          <CardTitle className="font-semibold text-slate-900">AI Learning Assistant</CardTitle>
           <span className="w-2 h-2 bg-green-500 rounded-full"></span>
         </div>
       </CardHeader>
@@ -96,7 +96,7 @@ export default function ChatAssistant() {
             </div>
             <div className="bg-slate-50 rounded-lg p-3 flex-1">
               <p className="text-sm text-slate-700">
-                Hi! I can help you analyze your scraped data. What would you like to know?
+                Hi! I'm your AI learning assistant. Ask me about your courses, skill development, or learning recommendations!
               </p>
             </div>
           </div>

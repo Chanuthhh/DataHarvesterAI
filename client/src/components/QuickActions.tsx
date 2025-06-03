@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Download, BarChart3, Settings } from "lucide-react";
+import { BookOpen, Target, GraduationCap, TrendingUp } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -57,51 +57,54 @@ export default function QuickActions() {
 
   const quickActions = [
     {
-      icon: Plus,
-      label: "Create New Scraper",
+      icon: BookOpen,
+      label: "Browse Courses",
       color: "text-blue-600",
       bgColor: "bg-blue-600/5",
       hoverColor: "hover:bg-blue-600/10",
       action: () => {
-        // This would typically open the create scraper dialog
-        // For now, we'll show a toast
         toast({
-          title: "Info",
-          description: "Use the 'New Scraper' button in the header to create a scraper",
+          title: "Coming Soon",
+          description: "Course browser is being developed",
         });
       },
     },
     {
-      icon: Download,
-      label: "Export Data",
+      icon: Target,
+      label: "Take Assessment",
       color: "text-green-600",
       bgColor: "bg-green-600/5",
       hoverColor: "hover:bg-green-600/10",
-      action: () => exportDataMutation.mutate(),
+      action: () => {
+        toast({
+          title: "Coming Soon",
+          description: "Skill assessments are being developed",
+        });
+      },
     },
     {
-      icon: BarChart3,
-      label: "Generate Report",
+      icon: GraduationCap,
+      label: "View Progress",
       color: "text-orange-600",
       bgColor: "bg-orange-600/5",
       hoverColor: "hover:bg-orange-600/10",
       action: () => {
         toast({
           title: "Coming Soon",
-          description: "Report generation feature is coming soon",
+          description: "Progress tracking is being developed",
         });
       },
     },
     {
-      icon: Settings,
-      label: "Manage Settings",
-      color: "text-slate-600",
-      bgColor: "bg-slate-50",
-      hoverColor: "hover:bg-slate-100",
+      icon: TrendingUp,
+      label: "Learning Goals",
+      color: "text-purple-600",
+      bgColor: "bg-purple-600/5",
+      hoverColor: "hover:bg-purple-600/10",
       action: () => {
         toast({
           title: "Coming Soon",
-          description: "Settings management is coming soon",
+          description: "Goal setting feature is being developed",
         });
       },
     },
@@ -110,7 +113,7 @@ export default function QuickActions() {
   return (
     <Card className="bg-white border-slate-200">
       <CardHeader className="border-b border-slate-200">
-        <CardTitle className="font-semibold text-slate-900">Quick Actions</CardTitle>
+        <CardTitle className="font-semibold text-slate-900">Learning Actions</CardTitle>
       </CardHeader>
       <CardContent className="p-4 space-y-3">
         {quickActions.map((action, index) => {

@@ -17,16 +17,16 @@ export default function RecentActivity() {
 
   const getActivityColor = (type: string) => {
     switch (type) {
-      case 'scraper_created':
+      case 'course_started':
         return 'bg-blue-600';
-      case 'scraper_updated':
-        return 'bg-blue-600';
-      case 'data_exported':
-        return 'bg-orange-600';
+      case 'course_completed':
+        return 'bg-green-600';
+      case 'skill_assessment':
+        return 'bg-purple-600';
       case 'ai_query':
         return 'bg-purple-600';
-      case 'scraper_deleted':
-        return 'bg-red-600';
+      case 'learning_path_created':
+        return 'bg-orange-600';
       default:
         return 'bg-green-600';
     }
