@@ -6,21 +6,28 @@ const openai = new OpenAI({
 
 export async function analyzeDataWithAI(
   userMessage: string, 
-  context: { scrapers: any[], stats: any }
+  context: { courses: any[], learningPaths: any[], skillAssessments: any[], stats: any }
 ): Promise<string> {
   try {
-    const systemPrompt = `You are an AI assistant for a data scraping platform called DataScrape Pro. You help data teams analyze their scraped data and provide insights.
+    const systemPrompt = `You are an AI learning assistant for an adaptive learning platform. You help learners analyze their progress, identify skill gaps, and provide personalized learning recommendations.
 
-Current user context:
-- Active scrapers: ${context.stats.activeScrapers}
-- Total data collected: ${context.stats.totalDataCollected} items
-- Average success rate: ${(context.stats.averageSuccessRate * 100).toFixed(1)}%
-- User has ${context.scrapers.length} scrapers configured
+Current learner context:
+- Active courses: ${context.stats.activeCourses}
+- Completed courses: ${context.stats.completedCourses}
+- Total learning hours: ${context.stats.totalLearningHours}
+- Average progress: ${(context.stats.averageProgress * 100).toFixed(1)}%
+- User has ${context.courses.length} courses and ${context.learningPaths.length} learning paths
 
-Available scrapers:
-${context.scrapers.map(s => `- ${s.name}: ${s.description || 'No description'} (Status: ${s.status}, Items: ${s.itemsCollected || 0})`).join('\n')}
+Current courses:
+${context.courses.map(c => `- ${c.title}: ${c.description || 'No description'} (${c.category}, ${c.difficulty}, ${(c.completionRate * 100).toFixed(1)}% complete)`).join('\n')}
 
-Provide helpful, specific responses about their data scraping activities. Be concise but informative. If they ask about trends or analysis, provide specific insights based on their actual data.`;
+Learning paths:
+${context.learningPaths.map(lp => `- ${lp.title}: ${lp.description || 'No description'} (${lp.difficulty}, ${(lp.progress * 100).toFixed(1)}% complete)`).join('\n')}
+
+Skill assessments:
+${context.skillAssessments.map(sa => `- ${sa.skillName}: ${sa.currentLevel}/${sa.targetLevel} proficiency`).join('\n')}
+
+Provide helpful, specific responses about their learning journey. Focus on skill gap analysis, personalized recommendations, and learning path optimization. Be encouraging and educational.`;
 
     // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
     const response = await openai.chat.completions.create({

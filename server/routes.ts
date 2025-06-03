@@ -222,12 +222,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Message is required" });
       }
       
-      // Get user's scrapers for context
-      const scrapers = await storage.getScrapers(userId);
+      // Get user's courses and learning data for context
+      const courses = await storage.getCourses(userId);
+      const learningPaths = await storage.getLearningPaths(userId);
+      const skillAssessments = await storage.getSkillAssessments(userId);
       const stats = await storage.getDashboardStats(userId);
       
       // Generate AI response
-      const aiResponse = await analyzeDataWithAI(message, { scrapers, stats });
+      const aiResponse = await analyzeDataWithAI(message, { courses, learningPaths, skillAssessments, stats });
       
       // Save chat message with response
       const chatMessage = await storage.createChatMessage({
@@ -268,28 +270,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/export', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { format = 'json', scraperId } = req.body;
+      const { format = 'json', courseId } = req.body;
       
       let data;
-      if (scraperId) {
+      if (courseId) {
         // Verify ownership
-        const scraper = await storage.getScraper(scraperId);
-        if (!scraper || scraper.userId !== userId) {
-          return res.status(404).json({ message: "Scraper not found" });
+        const course = await storage.getCourse(courseId);
+        if (!course || course.userId !== userId) {
+          return res.status(404).json({ message: "Course not found" });
         }
-        data = { scraper, dataSources: await storage.getDataSources(scraperId) };
+        data = { course };
       } else {
-        // Export all user data
-        const scrapers = await storage.getScrapers(userId);
-        data = { scrapers };
+        // Export all user learning data
+        const courses = await storage.getCourses(userId);
+        const learningPaths = await storage.getLearningPaths(userId);
+        const skillAssessments = await storage.getSkillAssessments(userId);
+        data = { courses, learningPaths, skillAssessments };
       }
       
       // Log activity
       await storage.createActivity({
         userId,
         type: 'data_exported',
-        description: `Exported data in ${format} format`,
-        metadata: { format, scraperId },
+        description: `Exported learning data in ${format} format`,
+        metadata: { format, courseId },
       });
       
       // Set appropriate headers for download

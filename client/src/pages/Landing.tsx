@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Database, Bot, Globe, Users, BarChart3, Shield } from "lucide-react";
+import { GraduationCap, Bot, Target, TrendingUp, BarChart3, Users } from "lucide-react";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -14,11 +14,11 @@ export default function Landing() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Database className="h-6 w-6 text-white" />
+              <GraduationCap className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">DataScrape Pro</h1>
-              <p className="text-sm text-slate-500">v2.1.0</p>
+              <h1 className="text-xl font-bold text-slate-900">AdaptiveLearn</h1>
+              <p className="text-sm text-slate-500">v1.0.0</p>
             </div>
           </div>
           <Button onClick={handleLogin} className="bg-blue-600 hover:bg-blue-700">
@@ -31,14 +31,14 @@ export default function Landing() {
       <main className="container mx-auto px-4 py-12">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-slate-900 mb-4">
-            Intelligent Data Collection Platform
+            Unlock Your Learning Potential
           </h2>
           <p className="text-xl text-slate-600 mb-8 max-w-3xl mx-auto">
-            Empower your data team with advanced web scraping, social media monitoring, 
-            and AI-powered data analysis. Transform raw data into actionable insights.
+            Experience personalized learning paths designed to meet your unique needs. 
+            Discover skill gap analysis and AI-powered recommendations that keep you engaged and motivated.
           </p>
           <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-            Get Started Free
+            Start Learning Today
           </Button>
         </div>
 
@@ -46,34 +46,34 @@ export default function Landing() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
-              <Globe className="h-12 w-12 text-blue-600 mb-4" />
-              <CardTitle>Web Scraping</CardTitle>
+              <Target className="h-12 w-12 text-blue-600 mb-4" />
+              <CardTitle>Personalized Learning Paths</CardTitle>
               <CardDescription>
-                Extract data from any website with our intelligent scraping engine
+                Adaptive learning experiences tailored to your unique journey
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
-                <li>• JavaScript rendering support</li>
-                <li>• Anti-bot detection bypass</li>
-                <li>• Scheduled data collection</li>
+                <li>• AI-powered course recommendations</li>
+                <li>• Dynamic difficulty adjustment</li>
+                <li>• Progress-based content delivery</li>
               </ul>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
-              <Users className="h-12 w-12 text-green-600 mb-4" />
-              <CardTitle>Social Media Monitoring</CardTitle>
+              <BarChart3 className="h-12 w-12 text-green-600 mb-4" />
+              <CardTitle>Skill Gap Analysis</CardTitle>
               <CardDescription>
-                Track mentions, trends, and sentiment across social platforms
+                Identify knowledge gaps and receive targeted improvement suggestions
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
-                <li>• Real-time monitoring</li>
-                <li>• Sentiment analysis</li>
-                <li>• Trend detection</li>
+                <li>• Real-time skill assessment</li>
+                <li>• Competency mapping</li>
+                <li>• Performance analytics</li>
               </ul>
             </CardContent>
           </Card>
@@ -81,67 +81,67 @@ export default function Landing() {
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
               <Bot className="h-12 w-12 text-purple-600 mb-4" />
-              <CardTitle>AI Assistant</CardTitle>
+              <CardTitle>AI Learning Assistant</CardTitle>
               <CardDescription>
-                Chat with your data using our AI-powered analysis engine
+                Get personalized recommendations and learning support
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
                 <li>• Natural language queries</li>
-                <li>• Automated insights</li>
-                <li>• Data recommendations</li>
+                <li>• Intelligent tutoring</li>
+                <li>• Study recommendations</li>
               </ul>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
-              <BarChart3 className="h-12 w-12 text-orange-600 mb-4" />
-              <CardTitle>Analytics Dashboard</CardTitle>
+              <TrendingUp className="h-12 w-12 text-orange-600 mb-4" />
+              <CardTitle>Progress Tracking</CardTitle>
               <CardDescription>
-                Visualize your data with interactive charts and reports
+                Monitor your learning journey with detailed analytics
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
-                <li>• Real-time dashboards</li>
-                <li>• Custom visualizations</li>
-                <li>• Export capabilities</li>
+                <li>• Learning dashboards</li>
+                <li>• Achievement tracking</li>
+                <li>• Performance insights</li>
               </ul>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
-              <Shield className="h-12 w-12 text-red-600 mb-4" />
-              <CardTitle>Data Quality</CardTitle>
+              <GraduationCap className="h-12 w-12 text-red-600 mb-4" />
+              <CardTitle>Interactive Content</CardTitle>
               <CardDescription>
-                Ensure data accuracy with built-in validation and cleaning
+                Engage with multimedia content designed for effective learning
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
-                <li>• Duplicate detection</li>
-                <li>• Schema validation</li>
-                <li>• Quality scoring</li>
+                <li>• Video tutorials</li>
+                <li>• Interactive exercises</li>
+                <li>• Gamified challenges</li>
               </ul>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 hover:shadow-lg transition-shadow">
             <CardHeader>
-              <Database className="h-12 w-12 text-blue-600 mb-4" />
-              <CardTitle>Team Collaboration</CardTitle>
+              <Users className="h-12 w-12 text-blue-600 mb-4" />
+              <CardTitle>Collaborative Learning</CardTitle>
               <CardDescription>
-                Work together with your team on data collection projects
+                Connect with peers and learn together in study groups
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="text-sm text-slate-600 space-y-2">
-                <li>• Shared workspaces</li>
-                <li>• Role-based access</li>
-                <li>• Activity tracking</li>
+                <li>• Study groups</li>
+                <li>• Peer discussions</li>
+                <li>• Knowledge sharing</li>
               </ul>
             </CardContent>
           </Card>
@@ -150,13 +150,13 @@ export default function Landing() {
         {/* CTA Section */}
         <div className="text-center bg-white rounded-xl p-12 shadow-sm border border-slate-200">
           <h3 className="text-2xl font-bold text-slate-900 mb-4">
-            Ready to Transform Your Data Operations?
+            Ready to Transform Your Learning Journey?
           </h3>
           <p className="text-slate-600 mb-8 max-w-2xl mx-auto">
-            Join thousands of data teams who trust DataScrape Pro for their data collection and analysis needs.
+            Join thousands of learners who have unlocked their potential with our adaptive learning platform and AI-powered recommendations.
           </p>
           <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-            Start Your Free Trial
+            Begin Your Learning Adventure
           </Button>
         </div>
       </main>
@@ -166,9 +166,9 @@ export default function Landing() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Database className="h-4 w-4 text-white" />
+              <GraduationCap className="h-4 w-4 text-white" />
             </div>
-            <span className="text-slate-600">© 2024 DataScrape Pro. All rights reserved.</span>
+            <span className="text-slate-600">© 2024 AdaptiveLearn. All rights reserved.</span>
           </div>
           <div className="flex space-x-6 text-sm text-slate-500">
             <a href="#" className="hover:text-slate-700">Privacy Policy</a>
