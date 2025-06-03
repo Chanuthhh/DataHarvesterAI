@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertChatMessageSchema, insertActivitySchema } from "@shared/schema";
+import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -390,6 +390,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error initializing sample data:", error);
       res.status(500).json({ message: "Failed to initialize sample data" });
+    }
+  });
+
+  // Gamification endpoints
+  app.get('/api/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profile = await storage.getUserProfile(userId);
+      
+      if (!profile) {
+        // Create default profile
+        const newProfile = await storage.createOrUpdateUserProfile({
+          userId,
+          totalXP: 0,
+          level: 1,
+          streakDays: 0,
+        });
+        return res.json(newProfile);
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ message: "Failed to fetch user profile" });
+    }
+  });
+
+  app.get('/api/achievements', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const achievements = await storage.getUserAchievements(userId);
+      res.json(achievements);
+    } catch (error) {
+      console.error("Error fetching achievements:", error);
+      res.status(500).json({ message: "Failed to fetch achievements" });
+    }
+  });
+
+  app.post('/api/achievements/check', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const newAchievements = await storage.checkAndAwardAchievements(userId);
+      res.json(newAchievements);
+    } catch (error) {
+      console.error("Error checking achievements:", error);
+      res.status(500).json({ message: "Failed to check achievements" });
+    }
+  });
+
+  // Study buddy endpoints
+  app.get('/api/study-buddy/chats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const chats = await storage.getStudyBuddyChats(userId, 20);
+      res.json(chats.reverse());
+    } catch (error) {
+      console.error("Error fetching study buddy chats:", error);
+      res.status(500).json({ message: "Failed to fetch study buddy chats" });
+    }
+  });
+
+  app.post('/api/study-buddy/chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message, chatType = 'general' } = req.body;
+      
+      // Generate AI response for study buddy
+      const aiResponse = await analyzeDataWithAI(`
+        You are a friendly AI study buddy helping with learning. The user sent: "${message}"
+        
+        Provide a helpful, encouraging, and personalized response. Focus on:
+        - Study tips and learning strategies
+        - Motivation and encouragement
+        - Practical advice for their learning journey
+        - Keep responses conversational and supportive
+        
+        Keep the response under 150 words.
+      `);
+      
+      const chat = await storage.createStudyBuddyChat({
+        userId,
+        message,
+        response: aiResponse,
+        chatType,
+        metadata: { timestamp: new Date().toISOString() }
+      });
+      
+      // Award XP for study buddy interaction
+      await storage.updateUserXP(userId, 5);
+      await storage.updateUserStreak(userId);
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
+      
+      res.json(chat);
+    } catch (error) {
+      console.error("Error creating study buddy chat:", error);
+      res.status(500).json({ message: "Failed to create study buddy chat" });
     }
   });
 

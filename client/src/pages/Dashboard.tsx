@@ -10,6 +10,9 @@ import ChatAssistant from "@/components/ChatAssistant";
 import QuickActions from "@/components/QuickActions";
 import RecentActivity from "@/components/RecentActivity";
 import InitializeSampleData from "@/components/InitializeSampleData";
+import UserProfileCard from "@/components/UserProfileCard";
+import AchievementBadges from "@/components/AchievementBadges";
+import StudyBuddy from "@/components/StudyBuddy";
 
 export default function Dashboard() {
   const { toast } = useToast();

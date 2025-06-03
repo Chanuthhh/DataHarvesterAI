@@ -261,6 +261,161 @@ export class DatabaseStorage implements IStorage {
       averageProgress,
     };
   }
+
+  // Gamification operations
+  async getUserProfile(userId: string): Promise<UserProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId));
+    return profile;
+  }
+
+  async createOrUpdateUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
+    const [updatedProfile] = await db
+      .insert(userProfiles)
+      .values(profile)
+      .onConflictDoUpdate({
+        target: userProfiles.userId,
+        set: {
+          ...profile,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return updatedProfile;
+  }
+
+  async updateUserXP(userId: string, xpToAdd: number): Promise<UserProfile> {
+    const existingProfile = await this.getUserProfile(userId);
+    const currentXP = existingProfile?.totalXP || 0;
+    const newXP = currentXP + xpToAdd;
+    const newLevel = Math.floor(newXP / 100) + 1; // 100 XP per level
+
+    return await this.createOrUpdateUserProfile({
+      userId,
+      totalXP: newXP,
+      level: newLevel,
+      lastActivityDate: new Date(),
+    });
+  }
+
+  async updateUserStreak(userId: string): Promise<UserProfile> {
+    const existingProfile = await this.getUserProfile(userId);
+    const lastActivity = existingProfile?.lastActivityDate;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    let streakDays = existingProfile?.streakDays || 0;
+    
+    if (lastActivity) {
+      const lastActivityDate = new Date(lastActivity);
+      lastActivityDate.setHours(0, 0, 0, 0);
+      const daysDiff = Math.floor((today.getTime() - lastActivityDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysDiff === 1) {
+        streakDays += 1; // Continue streak
+      } else if (daysDiff > 1) {
+        streakDays = 1; // Reset streak
+      }
+      // daysDiff === 0 means same day, keep current streak
+    } else {
+      streakDays = 1; // First activity
+    }
+
+    return await this.createOrUpdateUserProfile({
+      userId,
+      totalXP: existingProfile?.totalXP || 0,
+      level: existingProfile?.level || 1,
+      streakDays,
+      lastActivityDate: new Date(),
+    });
+  }
+
+  // Achievement operations
+  async getUserAchievements(userId: string): Promise<Achievement[]> {
+    return await db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.userId, userId))
+      .orderBy(desc(achievements.unlockedAt));
+  }
+
+  async createAchievement(achievement: InsertAchievement): Promise<Achievement> {
+    const [newAchievement] = await db
+      .insert(achievements)
+      .values(achievement)
+      .returning();
+    return newAchievement;
+  }
+
+  async checkAndAwardAchievements(userId: string): Promise<Achievement[]> {
+    const profile = await this.getUserProfile(userId);
+    const userCourses = await this.getCourses(userId);
+    const existingAchievements = await this.getUserAchievements(userId);
+    const existingBadgeTypes = new Set(existingAchievements.map(a => a.badgeType));
+    
+    const newAchievements: Achievement[] = [];
+
+    // First Course achievement
+    if (userCourses.length >= 1 && !existingBadgeTypes.has('first_course')) {
+      const achievement = await this.createAchievement({
+        userId,
+        badgeType: 'first_course',
+        title: 'Getting Started',
+        description: 'Enrolled in your first course',
+        iconName: 'BookOpen',
+        xpAwarded: 50,
+      });
+      newAchievements.push(achievement);
+    }
+
+    // Streak achievements
+    if (profile?.streakDays >= 7 && !existingBadgeTypes.has('week_streak')) {
+      const achievement = await this.createAchievement({
+        userId,
+        badgeType: 'week_streak',
+        title: 'Week Warrior',
+        description: 'Maintained a 7-day learning streak',
+        iconName: 'Flame',
+        xpAwarded: 100,
+      });
+      newAchievements.push(achievement);
+    }
+
+    // Level achievements
+    if (profile?.level >= 5 && !existingBadgeTypes.has('level_5')) {
+      const achievement = await this.createAchievement({
+        userId,
+        badgeType: 'level_5',
+        title: 'Rising Star',
+        description: 'Reached level 5',
+        iconName: 'Star',
+        xpAwarded: 200,
+      });
+      newAchievements.push(achievement);
+    }
+
+    return newAchievements;
+  }
+
+  // Study buddy operations
+  async getStudyBuddyChats(userId: string, limit: number = 20): Promise<StudyBuddyChat[]> {
+    return await db
+      .select()
+      .from(studyBuddyChats)
+      .where(eq(studyBuddyChats.userId, userId))
+      .orderBy(desc(studyBuddyChats.createdAt))
+      .limit(limit);
+  }
+
+  async createStudyBuddyChat(chat: InsertStudyBuddyChat): Promise<StudyBuddyChat> {
+    const [newChat] = await db
+      .insert(studyBuddyChats)
+      .values(chat)
+      .returning();
+    return newChat;
+  }
 }
 
 export const storage = new DatabaseStorage();
