@@ -64,9 +64,9 @@ export default function Dashboard() {
 
             {/* Sidebar Content */}
             <div className="space-y-6">
-              <ChatAssistant />
-              <QuickActions />
-              <RecentActivity />
+              <UserProfileCard />
+              <AchievementBadges />
+              <StudyBuddy />
             </div>
           </div>
         </main>
