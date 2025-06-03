@@ -216,33 +216,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sampleCourses = [
         {
           userId,
-          title: "Introduction to JavaScript",
-          description: "Learn the fundamentals of JavaScript programming, from variables to functions and beyond.",
+          title: "Python for Beginners",
+          description: "Master Python programming from basics to advanced concepts. Perfect for beginners starting their coding journey.",
           category: "Programming",
           difficulty: "Beginner",
-          estimatedDuration: "8 weeks",
-          completionRate: 0.65,
-          skills: ["JavaScript", "Programming Basics", "Web Development"]
+          estimatedDuration: "10 weeks",
+          completionRate: 0.75,
+          skills: ["Python", "Programming Fundamentals", "Data Types", "Control Structures"]
         },
         {
           userId,
-          title: "React Development Masterclass",
-          description: "Master React.js and build modern web applications with confidence.",
-          category: "Frontend",
+          title: "Java Programming Essentials",
+          description: "Learn Java programming language, object-oriented programming, and enterprise application development.",
+          category: "Programming",
           difficulty: "Intermediate",
           estimatedDuration: "12 weeks",
-          completionRate: 0.30,
-          skills: ["React", "JavaScript", "Component Architecture"]
+          completionRate: 0.45,
+          skills: ["Java", "OOP", "Spring Framework", "Enterprise Development"]
         },
         {
           userId,
-          title: "Data Structures and Algorithms",
-          description: "Essential computer science concepts for technical interviews and problem solving.",
-          category: "Computer Science",
-          difficulty: "Advanced",
+          title: "Artificial Intelligence Fundamentals",
+          description: "Explore AI concepts, machine learning algorithms, and practical applications in modern technology.",
+          category: "Artificial Intelligence",
+          difficulty: "Intermediate",
+          estimatedDuration: "14 weeks",
+          completionRate: 0.30,
+          skills: ["Machine Learning", "Neural Networks", "Deep Learning", "AI Ethics"]
+        },
+        {
+          userId,
+          title: "Cloud Computing with AWS",
+          description: "Master Amazon Web Services, cloud architecture, and DevOps practices for scalable applications.",
+          category: "Cloud Computing",
+          difficulty: "Intermediate",
           estimatedDuration: "16 weeks",
-          completionRate: 0.15,
-          skills: ["Algorithms", "Data Structures", "Problem Solving"]
+          completionRate: 0.20,
+          skills: ["AWS", "Cloud Architecture", "DevOps", "Serverless Computing"]
+        },
+        {
+          userId,
+          title: "Cybersecurity Fundamentals",
+          description: "Learn security principles, threat detection, and protective measures for IT infrastructure.",
+          category: "Cybersecurity",
+          difficulty: "Beginner",
+          estimatedDuration: "8 weeks",
+          completionRate: 0.60,
+          skills: ["Network Security", "Ethical Hacking", "Risk Assessment", "Security Protocols"]
+        },
+        {
+          userId,
+          title: "Database Design and SQL",
+          description: "Master database concepts, SQL queries, and database administration for enterprise systems.",
+          category: "Database",
+          difficulty: "Beginner",
+          estimatedDuration: "6 weeks",
+          completionRate: 0.85,
+          skills: ["SQL", "Database Design", "MySQL", "Data Modeling"]
         }
       ];
 
@@ -250,21 +280,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sampleLearningPaths = [
         {
           userId,
-          title: "Full-Stack Developer Path",
-          description: "Complete journey from frontend to backend development",
-          difficulty: "Intermediate",
-          estimatedDuration: "6 months",
-          progress: 0.45,
-          skills: ["JavaScript", "React", "Node.js", "Database Design"]
+          title: "Software Developer Career Path",
+          description: "Complete journey from programming fundamentals to enterprise development",
+          difficulty: "Beginner to Advanced",
+          estimatedDuration: "8 months",
+          progress: 0.35,
+          skills: ["Python", "Java", "Database Design", "Software Architecture"]
         },
         {
           userId,
-          title: "Data Science Fundamentals",
-          description: "Learn data analysis, visualization, and machine learning basics",
-          difficulty: "Beginner",
-          estimatedDuration: "4 months",
-          progress: 0.20,
-          skills: ["Python", "Statistics", "Data Analysis", "Machine Learning"]
+          title: "AI & Machine Learning Specialist",
+          description: "Master artificial intelligence, machine learning, and data science concepts",
+          difficulty: "Intermediate",
+          estimatedDuration: "6 months",
+          progress: 0.25,
+          skills: ["Python", "Machine Learning", "Deep Learning", "Data Analysis"]
+        },
+        {
+          userId,
+          title: "Cloud & DevOps Engineer",
+          description: "Learn cloud computing, infrastructure automation, and DevOps practices",
+          difficulty: "Intermediate",
+          estimatedDuration: "5 months",
+          progress: 0.15,
+          skills: ["AWS", "DevOps", "Cloud Architecture", "Automation"]
         }
       ];
 
@@ -272,27 +311,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sampleAssessments = [
         {
           userId,
-          skillName: "JavaScript",
-          currentLevel: 7,
+          skillName: "Python Programming",
+          currentLevel: 8,
           targetLevel: 10,
           lastAssessed: new Date(),
           category: "Programming"
         },
         {
           userId,
-          skillName: "React",
-          currentLevel: 5,
+          skillName: "Java Development",
+          currentLevel: 6,
           targetLevel: 9,
           lastAssessed: new Date(),
-          category: "Frontend"
+          category: "Programming"
         },
         {
           userId,
-          skillName: "Problem Solving",
-          currentLevel: 6,
+          skillName: "Machine Learning",
+          currentLevel: 4,
           targetLevel: 8,
           lastAssessed: new Date(),
-          category: "Technical"
+          category: "Artificial Intelligence"
+        },
+        {
+          userId,
+          skillName: "Cloud Computing",
+          currentLevel: 3,
+          targetLevel: 7,
+          lastAssessed: new Date(),
+          category: "Cloud Technology"
+        },
+        {
+          userId,
+          skillName: "Cybersecurity",
+          currentLevel: 5,
+          targetLevel: 8,
+          lastAssessed: new Date(),
+          category: "Security"
         }
       ];
 
@@ -313,15 +368,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createActivity({
         userId,
         type: 'course_started',
-        description: 'Started Introduction to JavaScript course',
-        metadata: { courseTitle: 'Introduction to JavaScript' }
+        description: 'Started Python for Beginners course',
+        metadata: { courseTitle: 'Python for Beginners' }
       });
 
       await storage.createActivity({
         userId,
         type: 'skill_assessment',
-        description: 'Completed JavaScript skill assessment',
-        metadata: { skillName: 'JavaScript', level: 7 }
+        description: 'Completed Python Programming skill assessment',
+        metadata: { skillName: 'Python Programming', level: 8 }
+      });
+
+      await storage.createActivity({
+        userId,
+        type: 'learning_path_enrolled',
+        description: 'Enrolled in Software Developer Career Path',
+        metadata: { pathTitle: 'Software Developer Career Path' }
       });
 
       res.json({ message: "Sample data initialized successfully" });

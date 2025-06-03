@@ -76,7 +76,7 @@ export default function InitializeSampleData() {
       </CardHeader>
       <CardContent>
         <p className="text-sm text-blue-700 mb-4">
-          Add sample courses, learning paths, and skill assessments to explore the platform's features.
+          Add comprehensive IT courses, career paths, and skill assessments to explore the platform's features.
         </p>
         
         <div className="grid grid-cols-3 gap-4 mb-6">
@@ -84,19 +84,22 @@ export default function InitializeSampleData() {
             <div className="w-10 h-10 bg-blue-600/10 rounded-lg flex items-center justify-center mx-auto mb-2">
               <BookOpen className="h-5 w-5 text-blue-600" />
             </div>
-            <p className="text-xs text-blue-700">3 Sample Courses</p>
+            <p className="text-xs text-blue-700">6 IT Courses</p>
+            <p className="text-xs text-blue-500">Python, Java, AI, AWS</p>
           </div>
           <div className="text-center">
             <div className="w-10 h-10 bg-blue-600/10 rounded-lg flex items-center justify-center mx-auto mb-2">
               <Target className="h-5 w-5 text-blue-600" />
             </div>
-            <p className="text-xs text-blue-700">2 Learning Paths</p>
+            <p className="text-xs text-blue-700">3 Career Paths</p>
+            <p className="text-xs text-blue-500">Developer, AI, DevOps</p>
           </div>
           <div className="text-center">
             <div className="w-10 h-10 bg-blue-600/10 rounded-lg flex items-center justify-center mx-auto mb-2">
               <GraduationCap className="h-5 w-5 text-blue-600" />
             </div>
-            <p className="text-xs text-blue-700">3 Skill Assessments</p>
+            <p className="text-xs text-blue-700">5 Skill Tests</p>
+            <p className="text-xs text-blue-500">Tech & Security</p>
           </div>
         </div>
 
