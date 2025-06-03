@@ -9,6 +9,7 @@ import DataQualityPanel from "@/components/DataQualityPanel";
 import ChatAssistant from "@/components/ChatAssistant";
 import QuickActions from "@/components/QuickActions";
 import RecentActivity from "@/components/RecentActivity";
+import InitializeSampleData from "@/components/InitializeSampleData";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -53,6 +54,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Main Content Area */}
             <div className="lg:col-span-2 space-y-6">
+              <InitializeSampleData />
               <CoursesPanel />
               <DataQualityPanel />
             </div>

@@ -201,6 +201,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize sample data endpoint
+  app.post('/api/initialize-sample-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user already has data
+      const existingCourses = await storage.getCourses(userId);
+      if (existingCourses.length > 0) {
+        return res.json({ message: "Sample data already exists" });
+      }
+
+      // Create sample courses
+      const sampleCourses = [
+        {
+          userId,
+          title: "Introduction to JavaScript",
+          description: "Learn the fundamentals of JavaScript programming, from variables to functions and beyond.",
+          category: "Programming",
+          difficulty: "Beginner",
+          estimatedDuration: "8 weeks",
+          completionRate: 0.65,
+          skills: ["JavaScript", "Programming Basics", "Web Development"]
+        },
+        {
+          userId,
+          title: "React Development Masterclass",
+          description: "Master React.js and build modern web applications with confidence.",
+          category: "Frontend",
+          difficulty: "Intermediate",
+          estimatedDuration: "12 weeks",
+          completionRate: 0.30,
+          skills: ["React", "JavaScript", "Component Architecture"]
+        },
+        {
+          userId,
+          title: "Data Structures and Algorithms",
+          description: "Essential computer science concepts for technical interviews and problem solving.",
+          category: "Computer Science",
+          difficulty: "Advanced",
+          estimatedDuration: "16 weeks",
+          completionRate: 0.15,
+          skills: ["Algorithms", "Data Structures", "Problem Solving"]
+        }
+      ];
+
+      // Create sample learning paths
+      const sampleLearningPaths = [
+        {
+          userId,
+          title: "Full-Stack Developer Path",
+          description: "Complete journey from frontend to backend development",
+          difficulty: "Intermediate",
+          estimatedDuration: "6 months",
+          progress: 0.45,
+          skills: ["JavaScript", "React", "Node.js", "Database Design"]
+        },
+        {
+          userId,
+          title: "Data Science Fundamentals",
+          description: "Learn data analysis, visualization, and machine learning basics",
+          difficulty: "Beginner",
+          estimatedDuration: "4 months",
+          progress: 0.20,
+          skills: ["Python", "Statistics", "Data Analysis", "Machine Learning"]
+        }
+      ];
+
+      // Create sample skill assessments
+      const sampleAssessments = [
+        {
+          userId,
+          skillName: "JavaScript",
+          currentLevel: 7,
+          targetLevel: 10,
+          lastAssessed: new Date(),
+          category: "Programming"
+        },
+        {
+          userId,
+          skillName: "React",
+          currentLevel: 5,
+          targetLevel: 9,
+          lastAssessed: new Date(),
+          category: "Frontend"
+        },
+        {
+          userId,
+          skillName: "Problem Solving",
+          currentLevel: 6,
+          targetLevel: 8,
+          lastAssessed: new Date(),
+          category: "Technical"
+        }
+      ];
+
+      // Insert data
+      for (const course of sampleCourses) {
+        await storage.createCourse(course);
+      }
+
+      for (const path of sampleLearningPaths) {
+        await storage.createLearningPath(path);
+      }
+
+      for (const assessment of sampleAssessments) {
+        await storage.createSkillAssessment(assessment);
+      }
+
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'course_started',
+        description: 'Started Introduction to JavaScript course',
+        metadata: { courseTitle: 'Introduction to JavaScript' }
+      });
+
+      await storage.createActivity({
+        userId,
+        type: 'skill_assessment',
+        description: 'Completed JavaScript skill assessment',
+        metadata: { skillName: 'JavaScript', level: 7 }
+      });
+
+      res.json({ message: "Sample data initialized successfully" });
+    } catch (error) {
+      console.error("Error initializing sample data:", error);
+      res.status(500).json({ message: "Failed to initialize sample data" });
+    }
+  });
+
   // Chat endpoints
   app.get('/api/chat/messages', isAuthenticated, async (req: any, res) => {
     try {
