@@ -2,22 +2,24 @@ import { useAuth } from "@/hooks/useAuth";
 import { GraduationCap, BarChart3, BookOpen, Target, Bot, Users, Settings } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "wouter";
 
 export default function Sidebar() {
   const { user } = useAuth();
+  const [location] = useLocation();
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
   };
 
   const navigationItems = [
-    { icon: BarChart3, label: "Dashboard", active: true, badge: null },
-    { icon: BookOpen, label: "My Courses", active: false, badge: "2" },
-    { icon: Target, label: "Learning Paths", active: false, badge: null },
-    { icon: GraduationCap, label: "Skill Assessment", active: false, badge: null },
-    { icon: Bot, label: "AI Tutor", active: false, badge: "•" },
-    { icon: BarChart3, label: "Progress", active: false, badge: null },
-    { icon: Users, label: "Study Groups", active: false, badge: null },
+    { icon: BarChart3, label: "Dashboard", path: "/", badge: null },
+    { icon: BookOpen, label: "My Courses", path: "/courses", badge: "2" },
+    { icon: Target, label: "Learning Paths", path: "/learning-paths", badge: null },
+    { icon: GraduationCap, label: "Skill Assessment", path: "/skill-assessment", badge: null },
+    { icon: Bot, label: "AI Tutor", path: "/ai-tutor", badge: "•" },
+    { icon: BarChart3, label: "Progress", path: "/progress", badge: null },
+    { icon: Users, label: "Study Groups", path: "/study-groups", badge: null },
   ];
 
   return (

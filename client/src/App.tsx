@@ -7,6 +7,9 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
+import Courses from "@/pages/Courses";
+import LearningPaths from "@/pages/LearningPaths";
+import SkillAssessment from "@/pages/SkillAssessment";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -18,6 +21,9 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/courses" component={Courses} />
+          <Route path="/learning-paths" component={LearningPaths} />
+          <Route path="/skill-assessment" component={SkillAssessment} />
         </>
       )}
       <Route component={NotFound} />
