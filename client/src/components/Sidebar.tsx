@@ -41,29 +41,31 @@ export default function Sidebar() {
       <nav className="flex-1 p-4 space-y-2">
         {navigationItems.map((item) => {
           const Icon = item.icon;
+          const isActive = location === item.path;
           return (
-            <button
-              key={item.label}
-              className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors ${
-                item.active
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span className="font-medium">{item.label}</span>
-              {item.badge && (
-                <span className="ml-auto">
-                  {item.badge === "•" ? (
-                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                  ) : (
-                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">
-                      {item.badge}
-                    </span>
-                  )}
-                </span>
-              )}
-            </button>
+            <Link key={item.label} href={item.path}>
+              <div
+                className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="font-medium">{item.label}</span>
+                {item.badge && (
+                  <span className="ml-auto">
+                    {item.badge === "•" ? (
+                      <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                    ) : (
+                      <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                )}
+              </div>
+            </Link>
           );
         })}
       </nav>
