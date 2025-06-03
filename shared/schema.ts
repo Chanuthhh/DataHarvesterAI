@@ -39,29 +39,44 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const scrapers = pgTable("scrapers", {
+export const courses = pgTable("courses", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
-  name: varchar("name").notNull(),
+  title: varchar("title").notNull(),
   description: text("description"),
-  targetUrls: text("target_urls").array(),
-  status: varchar("status").default("inactive"), // active, inactive, scheduled, error
-  lastRun: timestamp("last_run"),
-  itemsCollected: integer("items_collected").default(0),
-  successRate: real("success_rate").default(0),
-  config: jsonb("config"),
+  category: varchar("category"), // programming, mathematics, science, etc.
+  difficulty: varchar("difficulty").default("beginner"), // beginner, intermediate, advanced
+  estimatedHours: integer("estimated_hours").default(0),
+  skills: text("skills").array(), // skills taught in this course
+  status: varchar("status").default("draft"), // draft, published, archived
+  isCompleted: boolean("is_completed").default(false),
+  completionRate: real("completion_rate").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const dataSources = pgTable("data_sources", {
+export const learningPaths = pgTable("learning_paths", {
   id: serial("id").primaryKey(),
-  scraperId: integer("scraper_id").notNull().references(() => scrapers.id),
-  sourceType: varchar("source_type").notNull(), // website, social_media, api
-  url: varchar("url").notNull(),
-  isActive: boolean("is_active").default(true),
-  lastChecked: timestamp("last_checked"),
-  dataQuality: real("data_quality").default(0),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  targetSkills: text("target_skills").array(), // skills this path aims to develop
+  difficulty: varchar("difficulty").default("beginner"),
+  estimatedWeeks: integer("estimated_weeks").default(0),
+  isRecommended: boolean("is_recommended").default(false), // AI recommended path
+  progress: real("progress").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const skillAssessments = pgTable("skill_assessments", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  skillName: varchar("skill_name").notNull(),
+  currentLevel: integer("current_level").default(0), // 0-100 proficiency
+  targetLevel: integer("target_level").default(100),
+  lastAssessed: timestamp("last_assessed").defaultNow(),
+  improvementSuggestions: text("improvement_suggestions").array(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -85,23 +100,31 @@ export const activities = pgTable("activities", {
 
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
-  scrapers: many(scrapers),
+  courses: many(courses),
+  learningPaths: many(learningPaths),
+  skillAssessments: many(skillAssessments),
   chatMessages: many(chatMessages),
   activities: many(activities),
 }));
 
-export const scrapersRelations = relations(scrapers, ({ one, many }) => ({
+export const coursesRelations = relations(courses, ({ one }) => ({
   user: one(users, {
-    fields: [scrapers.userId],
+    fields: [courses.userId],
     references: [users.id],
   }),
-  dataSources: many(dataSources),
 }));
 
-export const dataSourcesRelations = relations(dataSources, ({ one }) => ({
-  scraper: one(scrapers, {
-    fields: [dataSources.scraperId],
-    references: [scrapers.id],
+export const learningPathsRelations = relations(learningPaths, ({ one }) => ({
+  user: one(users, {
+    fields: [learningPaths.userId],
+    references: [users.id],
+  }),
+}));
+
+export const skillAssessmentsRelations = relations(skillAssessments, ({ one }) => ({
+  user: one(users, {
+    fields: [skillAssessments.userId],
+    references: [users.id],
   }),
 }));
 
@@ -120,13 +143,19 @@ export const activitiesRelations = relations(activities, ({ one }) => ({
 }));
 
 // Insert schemas
-export const insertScraperSchema = createInsertSchema(scrapers).omit({
+export const insertCourseSchema = createInsertSchema(courses).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export const insertDataSourceSchema = createInsertSchema(dataSources).omit({
+export const insertLearningPathSchema = createInsertSchema(learningPaths).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSkillAssessmentSchema = createInsertSchema(skillAssessments).omit({
   id: true,
   createdAt: true,
 });
@@ -144,10 +173,12 @@ export const insertActivitySchema = createInsertSchema(activities).omit({
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
-export type InsertScraper = z.infer<typeof insertScraperSchema>;
-export type Scraper = typeof scrapers.$inferSelect;
-export type InsertDataSource = z.infer<typeof insertDataSourceSchema>;
-export type DataSource = typeof dataSources.$inferSelect;
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Course = typeof courses.$inferSelect;
+export type InsertLearningPath = z.infer<typeof insertLearningPathSchema>;
+export type LearningPath = typeof learningPaths.$inferSelect;
+export type InsertSkillAssessment = z.infer<typeof insertSkillAssessmentSchema>;
+export type SkillAssessment = typeof skillAssessments.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;

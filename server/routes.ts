@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertScraperSchema, insertDataSourceSchema, insertChatMessageSchema, insertActivitySchema } from "@shared/schema";
+import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertChatMessageSchema, insertActivitySchema } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -33,141 +33,171 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Scrapers endpoints
-  app.get('/api/scrapers', isAuthenticated, async (req: any, res) => {
+  // Courses endpoints
+  app.get('/api/courses', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scrapers = await storage.getScrapers(userId);
-      res.json(scrapers);
+      const courses = await storage.getCourses(userId);
+      res.json(courses);
     } catch (error) {
-      console.error("Error fetching scrapers:", error);
-      res.status(500).json({ message: "Failed to fetch scrapers" });
+      console.error("Error fetching courses:", error);
+      res.status(500).json({ message: "Failed to fetch courses" });
     }
   });
 
-  app.post('/api/scrapers', isAuthenticated, async (req: any, res) => {
+  app.post('/api/courses', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scraperData = insertScraperSchema.parse({
+      const courseData = insertCourseSchema.parse({
         ...req.body,
         userId,
       });
       
-      const scraper = await storage.createScraper(scraperData);
+      const course = await storage.createCourse(courseData);
       
       // Log activity
       await storage.createActivity({
         userId,
-        type: 'scraper_created',
-        description: `Created new scraper: ${scraper.name}`,
-        metadata: { scraperId: scraper.id },
+        type: 'course_created',
+        description: `Created new course: ${course.title}`,
+        metadata: { courseId: course.id },
       });
       
-      res.json(scraper);
+      res.json(course);
     } catch (error) {
-      console.error("Error creating scraper:", error);
-      res.status(500).json({ message: "Failed to create scraper" });
+      console.error("Error creating course:", error);
+      res.status(500).json({ message: "Failed to create course" });
     }
   });
 
-  app.put('/api/scrapers/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/courses/:id', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scraperId = parseInt(req.params.id);
+      const courseId = parseInt(req.params.id);
       
       // Verify ownership
-      const existingScraper = await storage.getScraper(scraperId);
-      if (!existingScraper || existingScraper.userId !== userId) {
-        return res.status(404).json({ message: "Scraper not found" });
+      const existingCourse = await storage.getCourse(courseId);
+      if (!existingCourse || existingCourse.userId !== userId) {
+        return res.status(404).json({ message: "Course not found" });
       }
       
-      const updateData = insertScraperSchema.partial().parse(req.body);
-      const scraper = await storage.updateScraper(scraperId, updateData);
+      const updateData = insertCourseSchema.partial().parse(req.body);
+      const course = await storage.updateCourse(courseId, updateData);
       
       // Log activity
       await storage.createActivity({
         userId,
-        type: 'scraper_updated',
-        description: `Updated scraper: ${scraper.name}`,
-        metadata: { scraperId: scraper.id },
+        type: 'course_updated',
+        description: `Updated course: ${course.title}`,
+        metadata: { courseId: course.id },
       });
       
-      res.json(scraper);
+      res.json(course);
     } catch (error) {
-      console.error("Error updating scraper:", error);
-      res.status(500).json({ message: "Failed to update scraper" });
+      console.error("Error updating course:", error);
+      res.status(500).json({ message: "Failed to update course" });
     }
   });
 
-  app.delete('/api/scrapers/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/courses/:id', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scraperId = parseInt(req.params.id);
+      const courseId = parseInt(req.params.id);
       
       // Verify ownership
-      const existingScraper = await storage.getScraper(scraperId);
-      if (!existingScraper || existingScraper.userId !== userId) {
-        return res.status(404).json({ message: "Scraper not found" });
+      const existingCourse = await storage.getCourse(courseId);
+      if (!existingCourse || existingCourse.userId !== userId) {
+        return res.status(404).json({ message: "Course not found" });
       }
       
-      await storage.deleteScraper(scraperId);
+      await storage.deleteCourse(courseId);
       
       // Log activity
       await storage.createActivity({
         userId,
-        type: 'scraper_deleted',
-        description: `Deleted scraper: ${existingScraper.name}`,
-        metadata: { scraperId },
+        type: 'course_deleted',
+        description: `Deleted course: ${existingCourse.title}`,
+        metadata: { courseId },
       });
       
       res.json({ success: true });
     } catch (error) {
-      console.error("Error deleting scraper:", error);
-      res.status(500).json({ message: "Failed to delete scraper" });
+      console.error("Error deleting course:", error);
+      res.status(500).json({ message: "Failed to delete course" });
     }
   });
 
-  // Data sources endpoints
-  app.get('/api/scrapers/:id/data-sources', isAuthenticated, async (req: any, res) => {
+  // Learning paths endpoints
+  app.get('/api/learning-paths', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scraperId = parseInt(req.params.id);
-      
-      // Verify ownership
-      const scraper = await storage.getScraper(scraperId);
-      if (!scraper || scraper.userId !== userId) {
-        return res.status(404).json({ message: "Scraper not found" });
-      }
-      
-      const dataSources = await storage.getDataSources(scraperId);
-      res.json(dataSources);
+      const learningPaths = await storage.getLearningPaths(userId);
+      res.json(learningPaths);
     } catch (error) {
-      console.error("Error fetching data sources:", error);
-      res.status(500).json({ message: "Failed to fetch data sources" });
+      console.error("Error fetching learning paths:", error);
+      res.status(500).json({ message: "Failed to fetch learning paths" });
     }
   });
 
-  app.post('/api/scrapers/:id/data-sources', isAuthenticated, async (req: any, res) => {
+  app.post('/api/learning-paths', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const scraperId = parseInt(req.params.id);
-      
-      // Verify ownership
-      const scraper = await storage.getScraper(scraperId);
-      if (!scraper || scraper.userId !== userId) {
-        return res.status(404).json({ message: "Scraper not found" });
-      }
-      
-      const dataSourceData = insertDataSourceSchema.parse({
+      const learningPathData = insertLearningPathSchema.parse({
         ...req.body,
-        scraperId,
+        userId,
       });
       
-      const dataSource = await storage.createDataSource(dataSourceData);
-      res.json(dataSource);
+      const learningPath = await storage.createLearningPath(learningPathData);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'learning_path_created',
+        description: `Created new learning path: ${learningPath.title}`,
+        metadata: { learningPathId: learningPath.id },
+      });
+      
+      res.json(learningPath);
     } catch (error) {
-      console.error("Error creating data source:", error);
-      res.status(500).json({ message: "Failed to create data source" });
+      console.error("Error creating learning path:", error);
+      res.status(500).json({ message: "Failed to create learning path" });
+    }
+  });
+
+  // Skill assessment endpoints
+  app.get('/api/skill-assessments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessments = await storage.getSkillAssessments(userId);
+      res.json(assessments);
+    } catch (error) {
+      console.error("Error fetching skill assessments:", error);
+      res.status(500).json({ message: "Failed to fetch skill assessments" });
+    }
+  });
+
+  app.post('/api/skill-assessments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessmentData = insertSkillAssessmentSchema.parse({
+        ...req.body,
+        userId,
+      });
+      
+      const assessment = await storage.createSkillAssessment(assessmentData);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'skill_assessed',
+        description: `Assessed skill: ${assessment.skillName}`,
+        metadata: { assessmentId: assessment.id },
+      });
+      
+      res.json(assessment);
+    } catch (error) {
+      console.error("Error creating skill assessment:", error);
+      res.status(500).json({ message: "Failed to create skill assessment" });
     }
   });
 

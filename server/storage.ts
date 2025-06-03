@@ -1,15 +1,18 @@
 import {
   users,
-  scrapers,
-  dataSources,
+  courses,
+  learningPaths,
+  skillAssessments,
   chatMessages,
   activities,
   type User,
   type UpsertUser,
-  type Scraper,
-  type InsertScraper,
-  type DataSource,
-  type InsertDataSource,
+  type Course,
+  type InsertCourse,
+  type LearningPath,
+  type InsertLearningPath,
+  type SkillAssessment,
+  type InsertSkillAssessment,
   type ChatMessage,
   type InsertChatMessage,
   type Activity,
@@ -25,17 +28,22 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   
-  // Scraper operations
-  getScrapers(userId: string): Promise<Scraper[]>;
-  getScraper(id: number): Promise<Scraper | undefined>;
-  createScraper(scraper: InsertScraper): Promise<Scraper>;
-  updateScraper(id: number, scraper: Partial<InsertScraper>): Promise<Scraper>;
-  deleteScraper(id: number): Promise<void>;
+  // Course operations
+  getCourses(userId: string): Promise<Course[]>;
+  getCourse(id: number): Promise<Course | undefined>;
+  createCourse(course: InsertCourse): Promise<Course>;
+  updateCourse(id: number, course: Partial<InsertCourse>): Promise<Course>;
+  deleteCourse(id: number): Promise<void>;
   
-  // Data source operations
-  getDataSources(scraperId: number): Promise<DataSource[]>;
-  createDataSource(dataSource: InsertDataSource): Promise<DataSource>;
-  updateDataSource(id: number, dataSource: Partial<InsertDataSource>): Promise<DataSource>;
+  // Learning path operations
+  getLearningPaths(userId: string): Promise<LearningPath[]>;
+  createLearningPath(learningPath: InsertLearningPath): Promise<LearningPath>;
+  updateLearningPath(id: number, learningPath: Partial<InsertLearningPath>): Promise<LearningPath>;
+  
+  // Skill assessment operations
+  getSkillAssessments(userId: string): Promise<SkillAssessment[]>;
+  createSkillAssessment(assessment: InsertSkillAssessment): Promise<SkillAssessment>;
+  updateSkillAssessment(id: number, assessment: Partial<InsertSkillAssessment>): Promise<SkillAssessment>;
   
   // Chat operations
   getChatMessages(userId: string, limit?: number): Promise<ChatMessage[]>;
@@ -47,10 +55,10 @@ export interface IStorage {
   
   // Dashboard stats
   getDashboardStats(userId: string): Promise<{
-    activeScrapers: number;
-    totalDataCollected: number;
-    totalApiCalls: number;
-    averageSuccessRate: number;
+    activeCourses: number;
+    completedCourses: number;
+    totalLearningHours: number;
+    averageProgress: number;
   }>;
 }
 
@@ -77,67 +85,94 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
   
-  // Scraper operations
-  async getScrapers(userId: string): Promise<Scraper[]> {
+  // Course operations
+  async getCourses(userId: string): Promise<Course[]> {
     return await db
       .select()
-      .from(scrapers)
-      .where(eq(scrapers.userId, userId))
-      .orderBy(desc(scrapers.updatedAt));
+      .from(courses)
+      .where(eq(courses.userId, userId))
+      .orderBy(desc(courses.updatedAt));
   }
   
-  async getScraper(id: number): Promise<Scraper | undefined> {
-    const [scraper] = await db
+  async getCourse(id: number): Promise<Course | undefined> {
+    const [course] = await db
       .select()
-      .from(scrapers)
-      .where(eq(scrapers.id, id));
-    return scraper;
+      .from(courses)
+      .where(eq(courses.id, id));
+    return course;
   }
   
-  async createScraper(scraper: InsertScraper): Promise<Scraper> {
-    const [newScraper] = await db
-      .insert(scrapers)
-      .values(scraper)
+  async createCourse(course: InsertCourse): Promise<Course> {
+    const [newCourse] = await db
+      .insert(courses)
+      .values(course)
       .returning();
-    return newScraper;
+    return newCourse;
   }
   
-  async updateScraper(id: number, scraper: Partial<InsertScraper>): Promise<Scraper> {
-    const [updatedScraper] = await db
-      .update(scrapers)
-      .set({ ...scraper, updatedAt: new Date() })
-      .where(eq(scrapers.id, id))
+  async updateCourse(id: number, course: Partial<InsertCourse>): Promise<Course> {
+    const [updatedCourse] = await db
+      .update(courses)
+      .set({ ...course, updatedAt: new Date() })
+      .where(eq(courses.id, id))
       .returning();
-    return updatedScraper;
+    return updatedCourse;
   }
   
-  async deleteScraper(id: number): Promise<void> {
-    await db.delete(scrapers).where(eq(scrapers.id, id));
+  async deleteCourse(id: number): Promise<void> {
+    await db.delete(courses).where(eq(courses.id, id));
   }
   
-  // Data source operations
-  async getDataSources(scraperId: number): Promise<DataSource[]> {
+  // Learning path operations
+  async getLearningPaths(userId: string): Promise<LearningPath[]> {
     return await db
       .select()
-      .from(dataSources)
-      .where(eq(dataSources.scraperId, scraperId));
+      .from(learningPaths)
+      .where(eq(learningPaths.userId, userId))
+      .orderBy(desc(learningPaths.updatedAt));
   }
   
-  async createDataSource(dataSource: InsertDataSource): Promise<DataSource> {
-    const [newDataSource] = await db
-      .insert(dataSources)
-      .values(dataSource)
+  async createLearningPath(learningPath: InsertLearningPath): Promise<LearningPath> {
+    const [newLearningPath] = await db
+      .insert(learningPaths)
+      .values(learningPath)
       .returning();
-    return newDataSource;
+    return newLearningPath;
   }
   
-  async updateDataSource(id: number, dataSource: Partial<InsertDataSource>): Promise<DataSource> {
-    const [updatedDataSource] = await db
-      .update(dataSources)
-      .set(dataSource)
-      .where(eq(dataSources.id, id))
+  async updateLearningPath(id: number, learningPath: Partial<InsertLearningPath>): Promise<LearningPath> {
+    const [updatedLearningPath] = await db
+      .update(learningPaths)
+      .set({ ...learningPath, updatedAt: new Date() })
+      .where(eq(learningPaths.id, id))
       .returning();
-    return updatedDataSource;
+    return updatedLearningPath;
+  }
+  
+  // Skill assessment operations
+  async getSkillAssessments(userId: string): Promise<SkillAssessment[]> {
+    return await db
+      .select()
+      .from(skillAssessments)
+      .where(eq(skillAssessments.userId, userId))
+      .orderBy(desc(skillAssessments.lastAssessed));
+  }
+  
+  async createSkillAssessment(assessment: InsertSkillAssessment): Promise<SkillAssessment> {
+    const [newAssessment] = await db
+      .insert(skillAssessments)
+      .values(assessment)
+      .returning();
+    return newAssessment;
+  }
+  
+  async updateSkillAssessment(id: number, assessment: Partial<InsertSkillAssessment>): Promise<SkillAssessment> {
+    const [updatedAssessment] = await db
+      .update(skillAssessments)
+      .set(assessment)
+      .where(eq(skillAssessments.id, id))
+      .returning();
+    return updatedAssessment;
   }
   
   // Chat operations
@@ -178,28 +213,28 @@ export class DatabaseStorage implements IStorage {
   
   // Dashboard stats
   async getDashboardStats(userId: string): Promise<{
-    activeScrapers: number;
-    totalDataCollected: number;
-    totalApiCalls: number;
-    averageSuccessRate: number;
+    activeCourses: number;
+    completedCourses: number;
+    totalLearningHours: number;
+    averageProgress: number;
   }> {
-    const userScrapers = await db
+    const userCourses = await db
       .select()
-      .from(scrapers)
-      .where(eq(scrapers.userId, userId));
+      .from(courses)
+      .where(eq(courses.userId, userId));
     
-    const activeScrapers = userScrapers.filter(s => s.status === 'active').length;
-    const totalDataCollected = userScrapers.reduce((sum, s) => sum + (s.itemsCollected || 0), 0);
-    const totalApiCalls = Math.floor(totalDataCollected * 1.2); // Estimate API calls
-    const averageSuccessRate = userScrapers.length > 0 
-      ? userScrapers.reduce((sum, s) => sum + (s.successRate || 0), 0) / userScrapers.length
+    const activeCourses = userCourses.filter(c => c.status === 'published' && !c.isCompleted).length;
+    const completedCourses = userCourses.filter(c => c.isCompleted).length;
+    const totalLearningHours = userCourses.reduce((sum, c) => sum + (c.estimatedHours || 0), 0);
+    const averageProgress = userCourses.length > 0 
+      ? userCourses.reduce((sum, c) => sum + (c.completionRate || 0), 0) / userCourses.length
       : 0;
     
     return {
-      activeScrapers,
-      totalDataCollected,
-      totalApiCalls,
-      averageSuccessRate,
+      activeCourses,
+      completedCourses,
+      totalLearningHours,
+      averageProgress,
     };
   }
 }
