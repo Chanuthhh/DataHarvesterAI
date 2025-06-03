@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
 
 interface Activity {
   id: number;
@@ -82,9 +83,11 @@ export default function RecentActivity() {
         </div>
         
         {activities && activities.length > 0 && (
-          <Button variant="ghost" className="w-full mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium">
-            View All Activity
-          </Button>
+          <Link href="/progress">
+            <Button variant="ghost" className="w-full mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium">
+              View All Activity
+            </Button>
+          </Link>
         )}
       </CardContent>
     </Card>

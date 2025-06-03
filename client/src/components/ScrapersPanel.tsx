@@ -1,48 +1,37 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Globe, Twitter, Newspaper } from "lucide-react";
+import { BookOpen, Target, GraduationCap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
 
 export default function ScrapersPanel() {
-  const { data: scrapers, isLoading } = useQuery({
-    queryKey: ["/api/scrapers"],
+  const { data: courses, isLoading } = useQuery({
+    queryKey: ["/api/courses"],
   });
 
-  const getScraperIcon = (name: string) => {
-    if (name.toLowerCase().includes('social') || name.toLowerCase().includes('twitter')) {
-      return Twitter;
+  const getCourseIcon = (category: string) => {
+    if (category?.toLowerCase().includes('skill') || category?.toLowerCase().includes('assessment')) {
+      return Target;
     }
-    if (name.toLowerCase().includes('news')) {
-      return Newspaper;
+    if (category?.toLowerCase().includes('certification') || category?.toLowerCase().includes('graduate')) {
+      return GraduationCap;
     }
-    return Globe;
+    return BookOpen;
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'text-green-600';
-      case 'scheduled':
-        return 'text-orange-600';
-      case 'error':
-        return 'text-red-600';
-      default:
-        return 'text-slate-600';
-    }
+  const getProgressColor = (progress: number) => {
+    if (progress >= 80) return 'text-green-600';
+    if (progress >= 50) return 'text-blue-600';
+    if (progress >= 20) return 'text-orange-600';
+    return 'text-slate-600';
   };
 
-  const getStatusBgColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'bg-green-600';
-      case 'scheduled':
-        return 'bg-orange-600';
-      case 'error':
-        return 'bg-red-600';
-      default:
-        return 'bg-slate-600';
-    }
+  const getProgressBgColor = (progress: number) => {
+    if (progress >= 80) return 'bg-green-600';
+    if (progress >= 50) return 'bg-blue-600';
+    if (progress >= 20) return 'bg-orange-600';
+    return 'bg-slate-600';
   };
 
   const formatTimeAgo = (dateString: string | null) => {
