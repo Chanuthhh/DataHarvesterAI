@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import { Database, Globe, Repeat, CheckCircle } from "lucide-react";
+import { BookOpen, GraduationCap, Clock, TrendingUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StatsOverview() {
@@ -20,36 +20,36 @@ export default function StatsOverview() {
 
   const statCards = [
     {
-      title: "Active Scrapers",
-      value: stats?.activeScrapers || 0,
+      title: "Active Courses",
+      value: stats?.activeCourses || 0,
       change: "+2 this week",
-      icon: Globe,
+      icon: BookOpen,
       color: "text-blue-600",
       bgColor: "bg-blue-600/10",
     },
     {
-      title: "Data Collected",
-      value: formatNumber(stats?.totalDataCollected || 0),
-      change: "+15% from last month",
-      icon: Database,
+      title: "Completed Courses",
+      value: stats?.completedCourses || 0,
+      change: "+1 this month",
+      icon: GraduationCap,
       color: "text-green-600",
       bgColor: "bg-green-600/10",
     },
     {
-      title: "API Calls",
-      value: formatNumber(stats?.totalApiCalls || 0),
-      change: "78% usage",
-      icon: Repeat,
+      title: "Learning Hours",
+      value: `${stats?.totalLearningHours || 0}h`,
+      change: "+5h this week",
+      icon: Clock,
       color: "text-orange-600",
       bgColor: "bg-orange-600/10",
     },
     {
-      title: "Success Rate",
-      value: stats ? `${(stats.averageSuccessRate * 100).toFixed(1)}%` : "0%",
-      change: "+3.1% improvement",
-      icon: CheckCircle,
-      color: "text-green-600",
-      bgColor: "bg-green-600/10",
+      title: "Progress",
+      value: `${Math.round(stats?.averageProgress || 0)}%`,
+      change: "+12% this month",
+      icon: TrendingUp,
+      color: "text-purple-600",
+      bgColor: "bg-purple-600/10",
     },
   ];
 

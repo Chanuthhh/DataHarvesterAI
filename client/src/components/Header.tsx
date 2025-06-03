@@ -79,8 +79,8 @@ export default function Header() {
     <header className="bg-white border-b border-slate-200 px-6 py-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Dashboard</h2>
-          <p className="text-slate-600">Monitor your data collection and analysis</p>
+          <h2 className="text-2xl font-bold text-slate-900">Learning Dashboard</h2>
+          <p className="text-slate-600">Track your progress and discover new learning opportunities</p>
         </div>
         <div className="flex items-center space-x-4">
           <div className="relative">

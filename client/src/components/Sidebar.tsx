@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Database, BarChart3, Globe, Share2, Bot, Users, Settings } from "lucide-react";
+import { GraduationCap, BarChart3, BookOpen, Target, Bot, Users, Settings } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -12,12 +12,12 @@ export default function Sidebar() {
 
   const navigationItems = [
     { icon: BarChart3, label: "Dashboard", active: true, badge: null },
-    { icon: Globe, label: "Scrapers", active: false, badge: "3" },
-    { icon: Share2, label: "Social Media", active: false, badge: null },
-    { icon: Database, label: "Data Sources", active: false, badge: null },
-    { icon: Bot, label: "AI Assistant", active: false, badge: "•" },
-    { icon: BarChart3, label: "Analytics", active: false, badge: null },
-    { icon: Users, label: "Team", active: false, badge: null },
+    { icon: BookOpen, label: "My Courses", active: false, badge: "2" },
+    { icon: Target, label: "Learning Paths", active: false, badge: null },
+    { icon: GraduationCap, label: "Skill Assessment", active: false, badge: null },
+    { icon: Bot, label: "AI Tutor", active: false, badge: "•" },
+    { icon: BarChart3, label: "Progress", active: false, badge: null },
+    { icon: Users, label: "Study Groups", active: false, badge: null },
   ];
 
   return (
@@ -26,11 +26,11 @@ export default function Sidebar() {
       <div className="p-6 border-b border-slate-200">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-            <Database className="text-white text-lg" />
+            <GraduationCap className="text-white text-lg" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">DataScrape Pro</h1>
-            <p className="text-sm text-slate-500">v2.1.0</p>
+            <h1 className="text-xl font-bold text-slate-900">AdaptiveLearn</h1>
+            <p className="text-sm text-slate-500">v1.0.0</p>
           </div>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function Sidebar() {
             <p className="text-sm font-medium text-slate-900 truncate">
               {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || "User"}
             </p>
-            <p className="text-xs text-slate-500 truncate">Data Engineer</p>
+            <p className="text-xs text-slate-500 truncate">Learner</p>
           </div>
           <Button
             variant="ghost"
