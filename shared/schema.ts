@@ -98,13 +98,49 @@ export const activities = pgTable("activities", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const userProfiles = pgTable("user_profiles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  totalXP: integer("total_xp").default(0),
+  level: integer("level").default(1),
+  streakDays: integer("streak_days").default(0),
+  lastActivityDate: timestamp("last_activity_date"),
+  preferences: jsonb("preferences"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const achievements = pgTable("achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  badgeType: varchar("badge_type").notNull(),
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  iconName: varchar("icon_name").notNull(),
+  xpAwarded: integer("xp_awarded").default(0),
+  unlockedAt: timestamp("unlocked_at").defaultNow(),
+});
+
+export const studyBuddyChats = pgTable("study_buddy_chats", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  message: text("message").notNull(),
+  response: text("response").notNull(),
+  chatType: varchar("chat_type").default("general"), // general, study_tips, motivation, quiz
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   courses: many(courses),
   learningPaths: many(learningPaths),
   skillAssessments: many(skillAssessments),
   chatMessages: many(chatMessages),
   activities: many(activities),
+  profile: one(userProfiles),
+  achievements: many(achievements),
+  studyBuddyChats: many(studyBuddyChats),
 }));
 
 export const coursesRelations = relations(courses, ({ one }) => ({
@@ -142,6 +178,27 @@ export const activitiesRelations = relations(activities, ({ one }) => ({
   }),
 }));
 
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [userProfiles.userId],
+    references: [users.id],
+  }),
+}));
+
+export const achievementsRelations = relations(achievements, ({ one }) => ({
+  user: one(users, {
+    fields: [achievements.userId],
+    references: [users.id],
+  }),
+}));
+
+export const studyBuddyChatsRelations = relations(studyBuddyChats, ({ one }) => ({
+  user: one(users, {
+    fields: [studyBuddyChats.userId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertCourseSchema = createInsertSchema(courses).omit({
   id: true,
@@ -170,6 +227,22 @@ export const insertActivitySchema = createInsertSchema(activities).omit({
   createdAt: true,
 });
 
+export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAchievementSchema = createInsertSchema(achievements).omit({
+  id: true,
+  unlockedAt: true,
+});
+
+export const insertStudyBuddyChatSchema = createInsertSchema(studyBuddyChats).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -183,3 +256,9 @@ export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Activity = typeof activities.$inferSelect;
+export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertStudyBuddyChat = z.infer<typeof insertStudyBuddyChatSchema>;
+export type StudyBuddyChat = typeof studyBuddyChats.$inferSelect;

@@ -5,6 +5,9 @@ import {
   skillAssessments,
   chatMessages,
   activities,
+  userProfiles,
+  achievements,
+  studyBuddyChats,
   type User,
   type UpsertUser,
   type Course,
@@ -17,6 +20,12 @@ import {
   type InsertChatMessage,
   type Activity,
   type InsertActivity,
+  type UserProfile,
+  type InsertUserProfile,
+  type Achievement,
+  type InsertAchievement,
+  type StudyBuddyChat,
+  type InsertStudyBuddyChat,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -60,6 +69,21 @@ export interface IStorage {
     totalLearningHours: number;
     averageProgress: number;
   }>;
+  
+  // Gamification operations
+  getUserProfile(userId: string): Promise<UserProfile | undefined>;
+  createOrUpdateUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserXP(userId: string, xpToAdd: number): Promise<UserProfile>;
+  updateUserStreak(userId: string): Promise<UserProfile>;
+  
+  // Achievement operations
+  getUserAchievements(userId: string): Promise<Achievement[]>;
+  createAchievement(achievement: InsertAchievement): Promise<Achievement>;
+  checkAndAwardAchievements(userId: string): Promise<Achievement[]>;
+  
+  // Study buddy operations
+  getStudyBuddyChats(userId: string, limit?: number): Promise<StudyBuddyChat[]>;
+  createStudyBuddyChat(chat: InsertStudyBuddyChat): Promise<StudyBuddyChat>;
 }
 
 export class DatabaseStorage implements IStorage {
