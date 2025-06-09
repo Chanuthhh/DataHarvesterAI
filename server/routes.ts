@@ -457,17 +457,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { message, chatType = 'general' } = req.body;
       
       // Generate AI response for study buddy
-      const aiResponse = await analyzeDataWithAI(`
-        You are a friendly AI study buddy helping with learning. The user sent: "${message}"
+      let aiResponse = "Thanks for reaching out! I'm here to help with your learning journey.";
+      
+      try {
+        const userCourses = await storage.getCourses(userId);
+        const userPaths = await storage.getLearningPaths(userId);
+        const userAssessments = await storage.getSkillAssessments(userId);
+        const stats = await storage.getDashboardStats(userId);
         
-        Provide a helpful, encouraging, and personalized response. Focus on:
-        - Study tips and learning strategies
-        - Motivation and encouragement
-        - Practical advice for their learning journey
-        - Keep responses conversational and supportive
-        
-        Keep the response under 150 words.
-      `);
+        aiResponse = await analyzeDataWithAI(
+          `You are a friendly AI study buddy. User message: "${message}". Provide helpful learning advice in under 150 words.`,
+          {
+            courses: userCourses,
+            learningPaths: userPaths,
+            skillAssessments: userAssessments,
+            stats: stats
+          }
+        );
+      } catch (error) {
+        console.error("AI response generation failed, using fallback:", error);
+        // Provide contextual fallback responses
+        if (message.toLowerCase().includes('motivat')) {
+          aiResponse = "You're doing great! Remember that consistent daily learning, even for just 15-20 minutes, builds lasting knowledge. Set small, achievable goals and celebrate your progress along the way.";
+        } else if (message.toLowerCase().includes('study') || message.toLowerCase().includes('learn')) {
+          aiResponse = "Here are some effective study strategies: break complex topics into smaller chunks, use active recall by testing yourself, and try the Pomodoro technique (25min focused study + 5min break). What specific topic are you working on?";
+        } else if (message.toLowerCase().includes('help')) {
+          aiResponse = "I'm here to support your learning! I can help with study strategies, motivation, time management, and learning techniques. What would you like to focus on today?";
+        } else {
+          aiResponse = "That's a great question! Effective learning comes from consistency and the right strategies. Try setting specific learning goals, using spaced repetition, and connecting new concepts to what you already know.";
+        }
+      }
       
       const chat = await storage.createStudyBuddyChat({
         userId,

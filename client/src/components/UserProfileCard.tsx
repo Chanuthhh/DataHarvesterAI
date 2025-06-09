@@ -28,8 +28,10 @@ export default function UserProfileCard() {
     );
   }
 
-  const xpForNextLevel = profile.level * 100;
-  const xpProgress = ((profile.totalXP || 0) % 100);
+  const level = profile.level || 1;
+  const totalXP = profile.totalXP || 0;
+  const xpForNextLevel = level * 100;
+  const xpProgress = (totalXP % 100);
 
   return (
     <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">

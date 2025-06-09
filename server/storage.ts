@@ -272,18 +272,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createOrUpdateUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
-    const [updatedProfile] = await db
-      .insert(userProfiles)
-      .values(profile)
-      .onConflictDoUpdate({
-        target: userProfiles.userId,
-        set: {
+    const existingProfile = await this.getUserProfile(profile.userId);
+    
+    if (existingProfile) {
+      const [updatedProfile] = await db
+        .update(userProfiles)
+        .set({
           ...profile,
           updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return updatedProfile;
+        })
+        .where(eq(userProfiles.userId, profile.userId))
+        .returning();
+      return updatedProfile;
+    } else {
+      const [newProfile] = await db
+        .insert(userProfiles)
+        .values(profile)
+        .returning();
+      return newProfile;
+    }
   }
 
   async updateUserXP(userId: string, xpToAdd: number): Promise<UserProfile> {
@@ -371,7 +378,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Streak achievements
-    if (profile?.streakDays >= 7 && !existingBadgeTypes.has('week_streak')) {
+    if ((profile?.streakDays || 0) >= 7 && !existingBadgeTypes.has('week_streak')) {
       const achievement = await this.createAchievement({
         userId,
         badgeType: 'week_streak',
@@ -384,7 +391,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Level achievements
-    if (profile?.level >= 5 && !existingBadgeTypes.has('level_5')) {
+    if ((profile?.level || 0) >= 5 && !existingBadgeTypes.has('level_5')) {
       const achievement = await this.createAchievement({
         userId,
         badgeType: 'level_5',
