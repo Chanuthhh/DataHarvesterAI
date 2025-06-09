@@ -81,7 +81,7 @@ export default function AchievementBadges() {
                       +{achievement.xpAwarded} XP
                     </Badge>
                     <span className="text-xs text-yellow-600">
-                      {new Date(achievement.unlockedAt).toLocaleDateString()}
+                      {achievement.unlockedAt ? new Date(achievement.unlockedAt).toLocaleDateString() : 'Recently'}
                     </span>
                   </div>
                 </div>

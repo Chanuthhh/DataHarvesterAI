@@ -55,6 +55,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const course = await storage.createCourse(courseData);
       
+      // Award XP for course creation
+      await storage.updateUserXP(userId, 25);
+      await storage.updateUserStreak(userId);
+      
       // Log activity
       await storage.createActivity({
         userId,
@@ -62,6 +66,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Created new course: ${course.title}`,
         metadata: { courseId: course.id },
       });
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
       
       res.json(course);
     } catch (error) {
@@ -363,6 +370,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const assessment of sampleAssessments) {
         await storage.createSkillAssessment(assessment);
       }
+
+      // Initialize user profile with starting XP and level
+      await storage.createOrUpdateUserProfile({
+        userId,
+        totalXP: 150,
+        level: 2,
+        streakDays: 3,
+        lastActivityDate: new Date(),
+      });
+
+      // Award initial achievements
+      await storage.createAchievement({
+        userId,
+        badgeType: 'first_course',
+        title: 'Getting Started',
+        description: 'Enrolled in your first course',
+        iconName: 'BookOpen',
+        xpAwarded: 50,
+      });
+
+      await storage.createAchievement({
+        userId,
+        badgeType: 'early_adopter',
+        title: 'Early Adopter',
+        description: 'One of the first to explore the platform',
+        iconName: 'Star',
+        xpAwarded: 100,
+      });
 
       // Log activity
       await storage.createActivity({

@@ -41,8 +41,8 @@ export default function UserProfileCard() {
             <User className="h-5 w-5 text-white" />
           </div>
           <div>
-            <CardTitle className="text-lg">{user?.firstName || user?.email || "Learner"}</CardTitle>
-            <p className="text-sm text-blue-600">Level {profile.level}</p>
+            <CardTitle className="text-lg">Learner</CardTitle>
+            <p className="text-sm text-blue-600">Level {level}</p>
           </div>
         </div>
       </CardHeader>
@@ -50,11 +50,11 @@ export default function UserProfileCard() {
         <div>
           <div className="flex justify-between text-sm mb-1">
             <span>XP Progress</span>
-            <span>{profile.totalXP} XP</span>
+            <span>{totalXP} XP</span>
           </div>
           <Progress value={xpProgress} className="h-2" />
           <p className="text-xs text-gray-500 mt-1">
-            {100 - xpProgress} XP to level {profile.level + 1}
+            {100 - xpProgress} XP to level {level + 1}
           </p>
         </div>
         
@@ -64,7 +64,7 @@ export default function UserProfileCard() {
               <Trophy className="h-4 w-4 text-yellow-500" />
             </div>
             <p className="text-xs text-gray-500">Level</p>
-            <p className="font-semibold">{profile.level}</p>
+            <p className="font-semibold">{level}</p>
           </div>
           <div className="p-2 bg-white rounded-lg">
             <div className="flex items-center justify-center mb-1">
