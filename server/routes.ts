@@ -193,6 +193,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const assessment = await storage.createSkillAssessment(assessmentData);
       
+      // Award XP for skill assessment
+      await storage.updateUserXP(userId, 20);
+      await storage.updateUserStreak(userId);
+      
       // Log activity
       await storage.createActivity({
         userId,
@@ -200,6 +204,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Assessed skill: ${assessment.skillName}`,
         metadata: { assessmentId: assessment.id },
       });
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
       
       res.json(assessment);
     } catch (error) {
