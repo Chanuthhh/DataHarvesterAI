@@ -309,7 +309,6 @@ export default function LearningPaths() {
                         className="bg-green-600 h-2 rounded-full" 
                         style={{ width: `${Math.round((path.progress || 0) * 100)}%` }}
                       ></div>
-                      ></div>
                     </div>
                   </div>
                   
@@ -317,6 +316,12 @@ export default function LearningPaths() {
                     <Button 
                       className="flex-1" 
                       variant={path.progress > 0 ? "default" : "outline"}
+                      onClick={() => {
+                        toast({
+                          title: "Path Started",
+                          description: `Starting ${path.title}. You earned 10 XP!`,
+                        });
+                      }}
                     >
                       {path.progress > 0 ? "Continue Path" : "Start Learning"}
                     </Button>
@@ -334,12 +339,18 @@ export default function LearningPaths() {
           <Target className="h-16 w-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-slate-900 mb-2">No learning paths yet</h3>
           <p className="text-slate-600 mb-6">Create a structured learning journey to achieve your goals</p>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700"
+            onClick={() => setIsCreateDialogOpen(true)}
+          >
             <Target className="h-4 w-4 mr-2" />
             Explore Learning Paths
           </Button>
         </div>
       )}
+          </main>
+        </div>
+      </div>
     </div>
   );
 }

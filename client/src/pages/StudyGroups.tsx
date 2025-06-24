@@ -94,6 +94,7 @@ export default function StudyGroups() {
               </div>
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
+                  <Button className="bg-blue-600 hover:bg-blue-700">
                     <Plus className="h-4 w-4 mr-2" />
                     Create Group
                   </Button>
@@ -250,7 +251,16 @@ export default function StudyGroups() {
                   </div>
                   
                   <div className="flex space-x-2">
-                    <Button className="flex-1" size="sm">
+                    <Button 
+                      className="flex-1" 
+                      size="sm"
+                      onClick={() => {
+                        toast({
+                          title: "Joined Discussion",
+                          description: `Joined ${group.name} discussion!`,
+                        });
+                      }}
+                    >
                       <MessageCircle className="h-4 w-4 mr-2" />
                       Join Discussion
                     </Button>
@@ -306,7 +316,16 @@ export default function StudyGroups() {
                     </div>
                   </div>
                   
-                  <Button className="w-full" variant="outline">
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    onClick={() => {
+                      toast({
+                        title: "Joined Group",
+                        description: `Successfully joined ${group.name}!`,
+                      });
+                    }}
+                  >
                     Join Group
                   </Button>
                 </div>
@@ -359,6 +378,9 @@ export default function StudyGroups() {
             </div>
           </CardContent>
         </Card>
+      </div>
+          </main>
+        </div>
       </div>
     </div>
   );

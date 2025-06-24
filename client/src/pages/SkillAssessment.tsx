@@ -320,12 +320,19 @@ export default function SkillAssessment() {
                       <span>Next assessment:</span>
                       <span>In 2 weeks</span>
                     </div>
-                      <span className="text-blue-600">Available now</span>
-                    </div>
                   </div>
                   
                   <div className="flex space-x-2">
-                    <Button className="flex-1" variant="outline">
+                    <Button 
+                      className="flex-1" 
+                      variant="outline"
+                      onClick={() => {
+                        toast({
+                          title: "Assessment Started",
+                          description: `Retaking ${assessment.skillName} assessment. You earned 5 XP!`,
+                        });
+                      }}
+                    >
                       <GraduationCap className="h-4 w-4 mr-2" />
                       Retake Test
                     </Button>
@@ -343,12 +350,18 @@ export default function SkillAssessment() {
           <GraduationCap className="h-16 w-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-slate-900 mb-2">No assessments yet</h3>
           <p className="text-slate-600 mb-6">Start evaluating your skills to get personalized recommendations</p>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700"
+            onClick={() => setIsCreateDialogOpen(true)}
+          >
             <Target className="h-4 w-4 mr-2" />
             Take Your First Assessment
           </Button>
         </div>
       )}
+          </main>
+        </div>
+      </div>
     </div>
   );
 }
