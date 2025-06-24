@@ -156,6 +156,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const learningPath = await storage.createLearningPath(learningPathData);
       
+      // Award XP for learning path creation
+      await storage.updateUserXP(userId, 30);
+      await storage.updateUserStreak(userId);
+      
       // Log activity
       await storage.createActivity({
         userId,
@@ -163,6 +167,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: `Created new learning path: ${learningPath.title}`,
         metadata: { learningPathId: learningPath.id },
       });
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
       
       res.json(learningPath);
     } catch (error) {
@@ -478,6 +485,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error checking achievements:", error);
       res.status(500).json({ message: "Failed to check achievements" });
+    }
+  });
+
+  // Study groups endpoints
+  app.get('/api/study-groups', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // For now return sample data since we don't have study groups in storage
+      const studyGroups = [
+        {
+          id: 1,
+          name: "JavaScript Fundamentals",
+          description: "Learn JavaScript basics together with fellow beginners",
+          members: 12,
+          category: "Programming",
+          nextSession: "2024-06-04T18:00:00Z",
+          isJoined: true,
+          level: "Beginner",
+          userId
+        },
+        {
+          id: 2,
+          name: "Data Science Study Circle", 
+          description: "Explore data analysis and machine learning concepts",
+          members: 8,
+          category: "Data Science",
+          nextSession: "2024-06-05T19:30:00Z",
+          isJoined: false,
+          level: "Intermediate",
+          userId
+        }
+      ];
+      res.json(studyGroups);
+    } catch (error) {
+      console.error("Error fetching study groups:", error);
+      res.status(500).json({ message: "Failed to fetch study groups" });
+    }
+  });
+
+  app.post('/api/study-groups', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupData = {
+        ...req.body,
+        userId,
+        id: Math.floor(Math.random() * 1000),
+        members: 1,
+        isJoined: true,
+        nextSession: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      };
+      
+      // Award XP for study group creation
+      await storage.updateUserXP(userId, 15);
+      await storage.updateUserStreak(userId);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'study_group_created',
+        description: `Created study group: ${groupData.name}`,
+        metadata: { groupId: groupData.id },
+      });
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
+      
+      res.json(groupData);
+    } catch (error) {
+      console.error("Error creating study group:", error);
+      res.status(500).json({ message: "Failed to create study group" });
     }
   });
 

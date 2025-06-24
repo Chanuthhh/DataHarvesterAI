@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,9 @@ import { Users, MessageCircle, Calendar, Plus, Star, Clock } from "lucide-react"
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
@@ -26,6 +29,11 @@ const createGroupSchema = z.object({
 export default function StudyGroups() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const { data: studyGroups, isLoading } = useQuery({
+    queryKey: ["/api/study-groups"],
+  });
   
   const form = useForm<z.infer<typeof createGroupSchema>>({
     resolver: zodResolver(createGroupSchema),
@@ -37,48 +45,73 @@ export default function StudyGroups() {
     },
   });
 
+  const createGroupMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof createGroupSchema>) => {
+      const response = await apiRequest("POST", "/api/study-groups", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Study group created successfully. You earned 15 XP!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/study-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
+      setIsCreateDialogOpen(false);
+      form.reset();
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to create study group",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: z.infer<typeof createGroupSchema>) => {
-    toast({
-      title: "Success",
-      description: "Study group created successfully!",
-    });
-    setIsCreateDialogOpen(false);
-    form.reset();
+    createGroupMutation.mutate(data);
   };
 
-  // Sample data for study groups
-  const studyGroups = [
-    {
-      id: 1,
-      name: "JavaScript Fundamentals",
-      description: "Learn JavaScript basics together with fellow beginners",
-      members: 12,
-      category: "Programming",
-      nextSession: "2024-06-04T18:00:00Z",
-      isJoined: true,
-      level: "Beginner"
-    },
-    {
-      id: 2,
-      name: "Data Science Study Circle",
-      description: "Explore data analysis and machine learning concepts",
-      members: 8,
-      category: "Data Science",
-      nextSession: "2024-06-05T19:30:00Z",
-      isJoined: false,
-      level: "Intermediate"
-    },
-    {
-      id: 3,
-      name: "UI/UX Design Workshop",
-      description: "Collaborative design sessions and portfolio reviews",
-      members: 15,
-      category: "Design",
-      nextSession: "2024-06-03T20:00:00Z",
-      isJoined: true,
-      level: "All Levels"
-    }
-  ];
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <div className="flex">
+          <Sidebar />
+          <div className="flex-1">
+            <Header />
+            <main className="flex-1 overflow-auto p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <CardHeader>
+                      <div className="h-4 bg-slate-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-slate-200 rounded w-1/2"></div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-20 bg-slate-200 rounded"></div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -195,9 +228,10 @@ export default function StudyGroups() {
                         </Button>
                         <Button 
                           type="submit" 
+                          disabled={createGroupMutation.isPending}
                           className="bg-blue-600 hover:bg-blue-700"
                         >
-                          Create Group
+                          {createGroupMutation.isPending ? "Creating..." : "Create Group"}
                         </Button>
                       </div>
                     </form>
@@ -206,11 +240,13 @@ export default function StudyGroups() {
               </Dialog>
             </div>
 
-      {/* My Groups */}
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4">My Study Groups</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {studyGroups.filter(group => group.isJoined).map((group) => (
+      {studyGroups && studyGroups.length > 0 ? (
+        <>
+          {/* My Groups */}
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold text-slate-900 mb-4">My Study Groups</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {studyGroups.filter((group: any) => group.isJoined).map((group: any) => (
             <Card key={group.id} className="hover:shadow-lg transition-shadow border-slate-200">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -272,15 +308,15 @@ export default function StudyGroups() {
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      </div>
+              ))}
+            </div>
+          </div>
 
-      {/* Discover Groups */}
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4">Discover New Groups</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {studyGroups.filter(group => !group.isJoined).map((group) => (
+          {/* Discover Groups */}
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold text-slate-900 mb-4">Discover New Groups</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {studyGroups.filter((group: any) => !group.isJoined).map((group: any) => (
             <Card key={group.id} className="hover:shadow-lg transition-shadow border-slate-200">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -331,11 +367,11 @@ export default function StudyGroups() {
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      </div>
+              ))}
+            </div>
+          </div>
 
-      {/* Recent Activity */}
+          {/* Recent Activity */}
       <div>
         <h2 className="text-xl font-semibold text-slate-900 mb-4">Recent Group Activity</h2>
         <Card>
@@ -378,7 +414,22 @@ export default function StudyGroups() {
             </div>
           </CardContent>
         </Card>
-      </div>
+          </div>
+        </>
+      ) : (
+        <div className="text-center py-12">
+          <Users className="h-16 w-16 text-slate-300 mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">No study groups yet</h3>
+          <p className="text-slate-600 mb-6">Create or join study groups to learn with peers</p>
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700"
+            onClick={() => setIsCreateDialogOpen(true)}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Create Your First Group
+          </Button>
+        </div>
+      )}
           </main>
         </div>
       </div>
