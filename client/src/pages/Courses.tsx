@@ -1,16 +1,102 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Clock, Star, Users } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BookOpen, Clock, Star, Users, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
+
+const createCourseSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  category: z.string().min(1, "Category is required"),
+  difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]),
+  estimatedDuration: z.string().min(1, "Duration is required"),
+  skills: z.string().min(1, "At least one skill is required"),
+});
 
 export default function Courses() {
   const { user } = useAuth();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   const { data: courses, isLoading } = useQuery({
     queryKey: ["/api/courses"],
   });
+
+  const form = useForm<z.infer<typeof createCourseSchema>>({
+    resolver: zodResolver(createCourseSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      difficulty: "Beginner",
+      estimatedDuration: "",
+      skills: "",
+    },
+  });
+
+  const createCourseMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof createCourseSchema>) => {
+      const courseData = {
+        ...data,
+        skills: data.skills.split(',').map(s => s.trim()),
+        completionRate: 0,
+        estimatedHours: parseInt(data.estimatedDuration) || 10,
+        status: 'published',
+        isCompleted: false,
+      };
+      const response = await apiRequest("POST", "/api/courses", courseData);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Course created successfully. You earned 25 XP!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
+      setIsCreateDialogOpen(false);
+      form.reset();
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to create course",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: z.infer<typeof createCourseSchema>) => {
+    createCourseMutation.mutate(data);
+  };
 
   if (isLoading) {
     return (
@@ -38,19 +124,160 @@ export default function Courses() {
   }
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">My Courses</h1>
-          <p className="text-slate-600">Continue learning and track your progress</p>
-        </div>
-        <Button className="bg-blue-600 hover:bg-blue-700">
-          <BookOpen className="h-4 w-4 mr-2" />
-          Browse All Courses
-        </Button>
-      </div>
+    <div className="min-h-screen bg-slate-50">
+      <div className="flex">
+        <Sidebar />
+        <div className="flex-1">
+          <Header />
+          <main className="flex-1 overflow-auto p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="text-3xl font-bold text-slate-900">My Courses</h1>
+                <p className="text-slate-600">Continue learning and track your progress</p>
+              </div>
+              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-blue-600 hover:bg-blue-700">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Browse All Courses
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px]">
+                  <DialogHeader>
+                    <DialogTitle>Create New Course</DialogTitle>
+                  </DialogHeader>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Course Title</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Advanced JavaScript Programming" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Describe what students will learn..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Programming">Programming</SelectItem>
+                                    <SelectItem value="Data Science">Data Science</SelectItem>
+                                    <SelectItem value="Web Development">Web Development</SelectItem>
+                                    <SelectItem value="Mobile Development">Mobile Development</SelectItem>
+                                    <SelectItem value="DevOps">DevOps</SelectItem>
+                                    <SelectItem value="Cybersecurity">Cybersecurity</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="difficulty"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Difficulty</FormLabel>
+                              <FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select difficulty" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Beginner">Beginner</SelectItem>
+                                    <SelectItem value="Intermediate">Intermediate</SelectItem>
+                                    <SelectItem value="Advanced">Advanced</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      
+                      <FormField
+                        control={form.control}
+                        name="estimatedDuration"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Estimated Duration (weeks)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., 8" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="skills"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Skills (comma-separated)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., JavaScript, React, Node.js" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setIsCreateDialogOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          disabled={createCourseMutation.isPending}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          {createCourseMutation.isPending ? "Creating..." : "Create Course"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
 
-      {courses && courses.length > 0 ? (
+            {courses && courses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {courses.map((course: any) => (
             <Card key={course.id} className="hover:shadow-lg transition-shadow border-slate-200">
@@ -108,6 +335,12 @@ export default function Courses() {
                   <Button 
                     className="w-full" 
                     variant={course.completionRate > 0 ? "default" : "outline"}
+                    onClick={() => {
+                      toast({
+                        title: "Course Started",
+                        description: `Starting ${course.title}. You earned 5 XP!`,
+                      });
+                    }}
                   >
                     {course.completionRate > 0 ? "Continue Learning" : "Start Course"}
                   </Button>
@@ -121,12 +354,18 @@ export default function Courses() {
           <BookOpen className="h-16 w-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-slate-900 mb-2">No courses yet</h3>
           <p className="text-slate-600 mb-6">Start your learning journey by enrolling in a course</p>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700"
+            onClick={() => setIsCreateDialogOpen(true)}
+          >
             <BookOpen className="h-4 w-4 mr-2" />
             Browse Courses
           </Button>
         </div>
       )}
+          </main>
+        </div>
+      </div>
     </div>
   );
 }
