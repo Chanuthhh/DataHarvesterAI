@@ -5,6 +5,192 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
 
+// Helper functions for diagnostic quiz
+async function createSampleQuestions(subject: string) {
+  const sampleQuestions = {
+    programming: [
+      {
+        id: 1,
+        subject: "programming",
+        skillArea: "python_basics",
+        question: "What is the correct way to define a function in Python?",
+        options: ["function myFunc():", "def myFunc():", "def myFunc[]:", "function myFunc[]"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Functions in Python are defined using the 'def' keyword followed by the function name and parentheses."
+      },
+      {
+        id: 2,
+        subject: "programming",
+        skillArea: "javascript_basics",
+        question: "Which of the following is used to declare a variable in JavaScript?",
+        options: ["var", "let", "const", "All of the above"],
+        correctAnswer: 3,
+        difficulty: "beginner",
+        explanation: "JavaScript has three ways to declare variables: var, let, and const, each with different scoping rules."
+      },
+      {
+        id: 3,
+        subject: "programming",
+        skillArea: "data_structures",
+        question: "What is the time complexity of accessing an element in an array by index?",
+        options: ["O(1)", "O(n)", "O(log n)", "O(n²)"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "Array access by index is O(1) constant time because arrays provide direct memory access."
+      }
+    ],
+    data_science: [
+      {
+        id: 4,
+        subject: "data_science",
+        skillArea: "statistics",
+        question: "What does a p-value represent in statistical testing?",
+        options: ["The probability the null hypothesis is true", "The probability of observing results as extreme as those observed", "The confidence level", "The effect size"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "A p-value represents the probability of observing results as extreme as those observed, assuming the null hypothesis is true."
+      },
+      {
+        id: 5,
+        subject: "data_science",
+        skillArea: "machine_learning",
+        question: "Which algorithm is best suited for linear regression problems?",
+        options: ["Decision Trees", "Linear Regression", "K-Means Clustering", "Neural Networks"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Linear Regression is specifically designed for predicting continuous target variables with linear relationships."
+      }
+    ],
+    cybersecurity: [
+      {
+        id: 6,
+        subject: "cybersecurity",
+        skillArea: "network_security",
+        question: "What is the primary purpose of a firewall?",
+        options: ["Data encryption", "Network traffic filtering", "Password management", "Data backup"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Firewalls primarily filter network traffic based on predetermined security rules to protect networks."
+      }
+    ],
+    cloud_computing: [
+      {
+        id: 7,
+        subject: "cloud_computing",
+        skillArea: "aws_basics",
+        question: "What does EC2 stand for in AWS?",
+        options: ["Elastic Compute Cloud", "Enhanced Cloud Computing", "Elastic Container Cloud", "Enhanced Compute Center"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "EC2 stands for Elastic Compute Cloud, which provides scalable virtual servers in the cloud."
+      }
+    ]
+  };
+
+  return sampleQuestions[subject] || [];
+}
+
+async function analyzeQuizResults(subject: string, questions: any[], answers: any[]) {
+  let correctAnswers = 0;
+  const skillScores: Record<string, { correct: number; total: number }> = {};
+  
+  answers.forEach((answer) => {
+    const question = questions.find(q => q.id === answer.questionId);
+    if (question) {
+      const skillArea = question.skillArea;
+      if (!skillScores[skillArea]) {
+        skillScores[skillArea] = { correct: 0, total: 0 };
+      }
+      skillScores[skillArea].total++;
+      
+      if (answer.answerIndex === question.correctAnswer) {
+        correctAnswers++;
+        skillScores[skillArea].correct++;
+      }
+    }
+  });
+  
+  const overallScore = Math.round((correctAnswers / questions.length) * 100);
+  
+  // Calculate skill levels (0-10 scale)
+  const skillLevels: Record<string, number> = {};
+  Object.entries(skillScores).forEach(([skill, scores]) => {
+    skillLevels[skill] = Math.round((scores.correct / scores.total) * 10);
+  });
+  
+  // Determine weak and strong areas
+  const weakAreas = Object.entries(skillLevels)
+    .filter(([_, level]) => level < 6)
+    .map(([skill, _]) => skill);
+  
+  const strongAreas = Object.entries(skillLevels)
+    .filter(([_, level]) => level >= 8)
+    .map(([skill, _]) => skill);
+  
+  // Generate AI recommendations
+  const aiRecommendations = {
+    suggestedCourses: generateCourseRecommendations(subject, weakAreas, overallScore),
+    focusAreas: weakAreas.slice(0, 3),
+    difficulty: overallScore >= 80 ? "Advanced" : overallScore >= 60 ? "Intermediate" : "Beginner",
+    estimatedLearningPath: generateLearningPath(subject, overallScore, weakAreas)
+  };
+  
+  return {
+    correctAnswers,
+    overallScore,
+    skillLevels,
+    weakAreas,
+    strongAreas,
+    aiRecommendations
+  };
+}
+
+function generateCourseRecommendations(subject: string, weakAreas: string[], score: number) {
+  const courseMap: Record<string, string[]> = {
+    programming: [
+      "Python Fundamentals",
+      "JavaScript Essentials", 
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming",
+      "Web Development Bootcamp"
+    ],
+    data_science: [
+      "Statistics for Data Science",
+      "Machine Learning Fundamentals",
+      "Python for Data Analysis",
+      "Deep Learning Concepts",
+      "Data Visualization"
+    ],
+    cybersecurity: [
+      "Network Security Basics",
+      "Ethical Hacking",
+      "Security Risk Management",
+      "Cryptography Fundamentals",
+      "Incident Response"
+    ],
+    cloud_computing: [
+      "AWS Cloud Practitioner",
+      "Azure Fundamentals",
+      "DevOps Essentials",
+      "Container Technologies",
+      "Infrastructure as Code"
+    ]
+  };
+  
+  return courseMap[subject]?.slice(0, 3) || [];
+}
+
+function generateLearningPath(subject: string, score: number, weakAreas: string[]) {
+  if (score < 50) {
+    return `Start with foundational concepts in ${subject}. Focus on basic principles and hands-on practice.`;
+  } else if (score < 75) {
+    return `Build on your existing knowledge by diving deeper into ${weakAreas.join(', ')}. Practice with real-world projects.`;
+  } else {
+    return `You have strong fundamentals! Focus on advanced topics and specialized areas to become an expert in ${subject}.`;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
@@ -566,7 +752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (questions.length === 0) {
         // Create sample questions if none exist
-        const sampleQuestions = await createSampleQuestions(subject);
+        const sampleQuestions = createSampleQuestions(subject);
         res.json(sampleQuestions);
       } else {
         res.json(questions);
@@ -586,7 +772,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getQuizQuestions(subject, 20);
       
       // Calculate quiz results
-      const results = await analyzeQuizResults(subject, questions, answers);
+      const results = analyzeQuizResults(subject, questions, answers);
       
       // Save diagnostic quiz result
       const diagnosticQuiz = await storage.createDiagnosticQuiz({

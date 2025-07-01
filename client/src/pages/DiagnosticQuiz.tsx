@@ -81,6 +81,10 @@ export default function DiagnosticQuiz() {
 
   const { data: questions = [], isLoading: questionsLoading } = useQuery<QuizQuestion[]>({
     queryKey: ["/api/diagnostic/questions", selectedSubject],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/diagnostic/questions?subject=${selectedSubject}`);
+      return response.json();
+    },
     enabled: !!selectedSubject && currentStep === 'quiz',
   });
 
