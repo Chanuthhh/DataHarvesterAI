@@ -8,6 +8,9 @@ import {
   userProfiles,
   achievements,
   studyBuddyChats,
+  diagnosticQuizzes,
+  quizQuestions,
+  learnerProfiles,
   type User,
   type UpsertUser,
   type Course,
@@ -26,6 +29,12 @@ import {
   type InsertAchievement,
   type StudyBuddyChat,
   type InsertStudyBuddyChat,
+  type DiagnosticQuiz,
+  type InsertDiagnosticQuiz,
+  type QuizQuestion,
+  type InsertQuizQuestion,
+  type LearnerProfile,
+  type InsertLearnerProfile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -84,6 +93,16 @@ export interface IStorage {
   // Study buddy operations
   getStudyBuddyChats(userId: string, limit?: number): Promise<StudyBuddyChat[]>;
   createStudyBuddyChat(chat: InsertStudyBuddyChat): Promise<StudyBuddyChat>;
+  
+  // Diagnostic quiz operations
+  getDiagnosticQuizzes(userId: string): Promise<DiagnosticQuiz[]>;
+  createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz>;
+  getQuizQuestions(subject: string, limit?: number): Promise<QuizQuestion[]>;
+  createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion>;
+  
+  // Learner profile operations
+  getLearnerProfile(userId: string): Promise<LearnerProfile | undefined>;
+  createOrUpdateLearnerProfile(profile: InsertLearnerProfile): Promise<LearnerProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -422,6 +441,63 @@ export class DatabaseStorage implements IStorage {
       .values(chat)
       .returning();
     return newChat;
+  }
+  
+  // Diagnostic quiz operations
+  async getDiagnosticQuizzes(userId: string): Promise<DiagnosticQuiz[]> {
+    return await db
+      .select()
+      .from(diagnosticQuizzes)
+      .where(eq(diagnosticQuizzes.userId, userId))
+      .orderBy(desc(diagnosticQuizzes.completedAt));
+  }
+
+  async createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz> {
+    const [newQuiz] = await db
+      .insert(diagnosticQuizzes)
+      .values(quiz)
+      .returning();
+    return newQuiz;
+  }
+
+  async getQuizQuestions(subject: string, limit: number = 15): Promise<QuizQuestion[]> {
+    return await db
+      .select()
+      .from(quizQuestions)
+      .where(eq(quizQuestions.subject, subject))
+      .limit(limit);
+  }
+
+  async createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion> {
+    const [newQuestion] = await db
+      .insert(quizQuestions)
+      .values(question)
+      .returning();
+    return newQuestion;
+  }
+  
+  // Learner profile operations
+  async getLearnerProfile(userId: string): Promise<LearnerProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(learnerProfiles)
+      .where(eq(learnerProfiles.userId, userId));
+    return profile;
+  }
+
+  async createOrUpdateLearnerProfile(profile: InsertLearnerProfile): Promise<LearnerProfile> {
+    const [updatedProfile] = await db
+      .insert(learnerProfiles)
+      .values(profile)
+      .onConflictDoUpdate({
+        target: learnerProfiles.userId,
+        set: {
+          ...profile,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return updatedProfile;
   }
 }
 

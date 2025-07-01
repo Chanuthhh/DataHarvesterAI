@@ -558,6 +558,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Diagnostic quiz endpoints
+  app.get('/api/diagnostic/questions/:subject', isAuthenticated, async (req: any, res) => {
+    try {
+      const { subject } = req.params;
+      const questions = await storage.getQuizQuestions(subject, 15);
+      
+      if (questions.length === 0) {
+        // Create sample questions if none exist
+        const sampleQuestions = await createSampleQuestions(subject);
+        res.json(sampleQuestions);
+      } else {
+        res.json(questions);
+      }
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
+      res.status(500).json({ message: "Failed to fetch quiz questions" });
+    }
+  });
+
+  app.post('/api/diagnostic/submit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { subject, answers } = req.body;
+      
+      // Get questions to validate answers
+      const questions = await storage.getQuizQuestions(subject, 20);
+      
+      // Calculate quiz results
+      const results = await analyzeQuizResults(subject, questions, answers);
+      
+      // Save diagnostic quiz result
+      const diagnosticQuiz = await storage.createDiagnosticQuiz({
+        userId,
+        subject,
+        totalQuestions: questions.length,
+        correctAnswers: results.correctAnswers,
+        skillLevels: results.skillLevels,
+        weakAreas: results.weakAreas,
+        strongAreas: results.strongAreas,
+        overallScore: results.overallScore,
+        aiRecommendations: results.aiRecommendations,
+      });
+      
+      // Update learner profile
+      await storage.createOrUpdateLearnerProfile({
+        userId,
+        currentLevel: results.aiRecommendations.difficulty.toLowerCase(),
+        skillMap: results.skillLevels,
+        lastDiagnosticDate: new Date(),
+      });
+      
+      // Award XP for completing diagnostic
+      await storage.updateUserXP(userId, 50);
+      await storage.updateUserStreak(userId);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'diagnostic_completed',
+        description: `Completed ${subject} diagnostic assessment with ${results.overallScore}% score`,
+        metadata: { subject, score: results.overallScore },
+      });
+      
+      // Check for achievements
+      await storage.checkAndAwardAchievements(userId);
+      
+      res.json(results);
+    } catch (error) {
+      console.error("Error submitting quiz:", error);
+      res.status(500).json({ message: "Failed to submit quiz" });
+    }
+  });
+
+  app.get('/api/diagnostic/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quizzes = await storage.getDiagnosticQuizzes(userId);
+      res.json(quizzes);
+    } catch (error) {
+      console.error("Error fetching diagnostic history:", error);
+      res.status(500).json({ message: "Failed to fetch diagnostic history" });
+    }
+  });
+
   // Study buddy endpoints
   app.get('/api/study-buddy/chats', isAuthenticated, async (req: any, res) => {
     try {

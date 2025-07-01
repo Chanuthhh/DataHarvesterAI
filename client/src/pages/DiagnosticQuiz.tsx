@@ -79,7 +79,7 @@ export default function DiagnosticQuiz() {
     }
   ];
 
-  const { data: questions, isLoading: questionsLoading } = useQuery({
+  const { data: questions = [], isLoading: questionsLoading } = useQuery<QuizQuestion[]>({
     queryKey: ["/api/diagnostic/questions", selectedSubject],
     enabled: !!selectedSubject && currentStep === 'quiz',
   });
@@ -333,7 +333,7 @@ export default function DiagnosticQuiz() {
                       value={answers[currentQuestion.id]?.toString()}
                       onValueChange={(value) => handleAnswerSelect(currentQuestion.id, parseInt(value))}
                     >
-                      {currentQuestion.options.map((option, index) => (
+                      {currentQuestion.options.map((option: string, index: number) => (
                         <div key={index} className="flex items-start space-x-3 p-4 rounded-lg border hover:bg-slate-50">
                           <RadioGroupItem value={index.toString()} id={`option-${index}`} className="mt-1" />
                           <Label htmlFor={`option-${index}`} className="flex-1 cursor-pointer">
