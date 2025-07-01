@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { GraduationCap, BarChart3, BookOpen, Target, Bot, Users, Settings } from "lucide-react";
+import { GraduationCap, BarChart3, BookOpen, Target, Bot, Users, Settings, Brain } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
@@ -18,6 +18,7 @@ export default function Sidebar() {
     { icon: Target, label: "Learning Paths", path: "/learning-paths", badge: null },
     { icon: GraduationCap, label: "Skill Assessment", path: "/skill-assessment", badge: null },
     { icon: Bot, label: "AI Tutor", path: "/ai-tutor", badge: "•" },
+    { icon: Brain, label: "Diagnostic Quiz", path: "/diagnostic", badge: null },
     { icon: BarChart3, label: "Progress", path: "/progress", badge: null },
     { icon: Users, label: "Study Groups", path: "/study-groups", badge: null },
   ];

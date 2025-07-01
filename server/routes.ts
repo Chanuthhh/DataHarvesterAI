@@ -88,7 +88,7 @@ async function createSampleQuestions(subject: string) {
     ]
   };
 
-  return sampleQuestions[subject] || [];
+  return (sampleQuestions as any)[subject] || [];
 }
 
 async function analyzeQuizResults(subject: string, questions: any[], answers: any[]) {
@@ -772,7 +772,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getQuizQuestions(subject, 20);
       
       // Calculate quiz results
-      const results = analyzeQuizResults(subject, questions, answers);
+      const results = await analyzeQuizResults(subject, questions, answers);
       
       // Save diagnostic quiz result
       const diagnosticQuiz = await storage.createDiagnosticQuiz({
