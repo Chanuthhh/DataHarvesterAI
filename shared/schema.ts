@@ -131,6 +131,50 @@ export const studyBuddyChats = pgTable("study_buddy_chats", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Diagnostic Quiz tables
+export const diagnosticQuizzes = pgTable("diagnostic_quizzes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  subject: varchar("subject").notNull(), // "programming", "data_science", "cybersecurity", etc.
+  totalQuestions: integer("total_questions").notNull(),
+  correctAnswers: integer("correct_answers").notNull(),
+  skillLevels: jsonb("skill_levels").$type<Record<string, number>>().notNull(), // {"python": 7, "javascript": 4, "databases": 6}
+  weakAreas: text("weak_areas").array().notNull(), // ["loops", "functions", "algorithms"]
+  strongAreas: text("strong_areas").array().notNull(), // ["variables", "conditionals"]
+  overallScore: integer("overall_score").notNull(), // 0-100
+  aiRecommendations: jsonb("ai_recommendations").$type<{
+    suggestedCourses: string[];
+    focusAreas: string[];
+    difficulty: string;
+    estimatedLearningPath: string;
+  }>().notNull(),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
+export const quizQuestions = pgTable("quiz_questions", {
+  id: serial("id").primaryKey(),
+  subject: varchar("subject").notNull(),
+  skillArea: varchar("skill_area").notNull(), // "python_basics", "data_structures", etc.
+  question: text("question").notNull(),
+  options: jsonb("options").$type<string[]>().notNull(),
+  correctAnswer: integer("correct_answer").notNull(), // index of correct option
+  difficulty: varchar("difficulty").notNull(), // "beginner", "intermediate", "advanced"
+  explanation: text("explanation").notNull(),
+});
+
+export const learnerProfiles = pgTable("learner_profiles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().unique().references(() => users.id),
+  currentLevel: varchar("current_level").notNull().default("beginner"), // "beginner", "intermediate", "advanced"
+  skillMap: jsonb("skill_map").$type<Record<string, number>>().notNull().default({}), // {"python": 7, "javascript": 4}
+  learningGoals: text("learning_goals").array().notNull().default([]),
+  preferredLearningStyle: varchar("preferred_learning_style"), // "visual", "hands_on", "reading", "mixed"
+  weeklyGoal: integer("weekly_goal").default(5), // hours per week
+  lastDiagnosticDate: timestamp("last_diagnostic_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   courses: many(courses),
@@ -141,6 +185,8 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   profile: one(userProfiles),
   achievements: many(achievements),
   studyBuddyChats: many(studyBuddyChats),
+  diagnosticQuizzes: many(diagnosticQuizzes),
+  learnerProfile: one(learnerProfiles),
 }));
 
 export const coursesRelations = relations(courses, ({ one }) => ({
@@ -199,6 +245,20 @@ export const studyBuddyChatsRelations = relations(studyBuddyChats, ({ one }) => 
   }),
 }));
 
+export const diagnosticQuizzesRelations = relations(diagnosticQuizzes, ({ one }) => ({
+  user: one(users, {
+    fields: [diagnosticQuizzes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const learnerProfilesRelations = relations(learnerProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [learnerProfiles.userId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertCourseSchema = createInsertSchema(courses).omit({
   id: true,
@@ -243,6 +303,21 @@ export const insertStudyBuddyChatSchema = createInsertSchema(studyBuddyChats).om
   createdAt: true,
 });
 
+export const insertDiagnosticQuizSchema = createInsertSchema(diagnosticQuizzes).omit({
+  id: true,
+  completedAt: true,
+});
+
+export const insertQuizQuestionSchema = createInsertSchema(quizQuestions).omit({
+  id: true,
+});
+
+export const insertLearnerProfileSchema = createInsertSchema(learnerProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -262,3 +337,12 @@ export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 export type Achievement = typeof achievements.$inferSelect;
 export type InsertStudyBuddyChat = z.infer<typeof insertStudyBuddyChatSchema>;
 export type StudyBuddyChat = typeof studyBuddyChats.$inferSelect;
+
+export type InsertDiagnosticQuiz = z.infer<typeof insertDiagnosticQuizSchema>;
+export type DiagnosticQuiz = typeof diagnosticQuizzes.$inferSelect;
+
+export type InsertQuizQuestion = z.infer<typeof insertQuizQuestionSchema>;
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+
+export type InsertLearnerProfile = z.infer<typeof insertLearnerProfileSchema>;
+export type LearnerProfile = typeof learnerProfiles.$inferSelect;
