@@ -6,7 +6,7 @@ import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSche
 import { analyzeDataWithAI } from "./openai";
 
 // Helper functions for diagnostic quiz
-async function createSampleQuestions(subject: string) {
+function createSampleQuestions(subject: string) {
   const sampleQuestions = {
     programming: [
       // Python Basics (5 questions)
@@ -1511,17 +1511,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { subject } = req.query;
       console.log("Fetching questions for subject:", subject);
       
-      const questions = await storage.getQuizQuestions(subject, 20);
-      console.log("Questions from storage:", questions.length);
-      
-      if (questions.length === 0) {
-        // Create sample questions if none exist
-        const sampleQuestions = createSampleQuestions(subject);
-        console.log("Sample questions created:", sampleQuestions.length);
-        res.json(sampleQuestions);
-      } else {
-        res.json(questions);
-      }
+      // Always return sample questions for now since storage might be empty
+      const sampleQuestions = createSampleQuestions(subject);
+      console.log("Sample questions created:", sampleQuestions.length);
+      res.json(sampleQuestions);
     } catch (error) {
       console.error("Error fetching quiz questions:", error);
       res.status(500).json({ message: "Failed to fetch quiz questions" });
