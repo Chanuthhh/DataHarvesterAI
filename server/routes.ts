@@ -9,6 +9,7 @@ import { analyzeDataWithAI } from "./openai";
 async function createSampleQuestions(subject: string) {
   const sampleQuestions = {
     programming: [
+      // Python Basics (5 questions)
       {
         id: 1,
         subject: "programming",
@@ -22,6 +23,48 @@ async function createSampleQuestions(subject: string) {
       {
         id: 2,
         subject: "programming",
+        skillArea: "python_basics",
+        question: "Which of the following is the correct way to create a list in Python?",
+        options: ["list = {1, 2, 3}", "list = [1, 2, 3]", "list = (1, 2, 3)", "list = <1, 2, 3>"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Lists in Python are created using square brackets []."
+      },
+      {
+        id: 3,
+        subject: "programming",
+        skillArea: "python_basics",
+        question: "What does the 'len()' function do in Python?",
+        options: ["Returns the length of an object", "Converts to lowercase", "Prints output", "Creates a loop"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "The len() function returns the number of items in an object like strings, lists, tuples."
+      },
+      {
+        id: 4,
+        subject: "programming",
+        skillArea: "python_basics",
+        question: "Which operator is used for exponentiation in Python?",
+        options: ["^", "**", "exp", "pow"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "The ** operator is used for exponentiation in Python (e.g., 2**3 = 8)."
+      },
+      {
+        id: 5,
+        subject: "programming",
+        skillArea: "python_basics",
+        question: "What is the output of print(type([]))?",
+        options: ["<class 'list'>", "<class 'array'>", "<class 'tuple'>", "<class 'dict'>"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "[] creates an empty list, and type() returns <class 'list'>."
+      },
+      
+      // JavaScript (5 questions)
+      {
+        id: 6,
+        subject: "programming",
         skillArea: "javascript_basics",
         question: "Which of the following is used to declare a variable in JavaScript?",
         options: ["var", "let", "const", "All of the above"],
@@ -30,7 +73,49 @@ async function createSampleQuestions(subject: string) {
         explanation: "JavaScript has three ways to declare variables: var, let, and const, each with different scoping rules."
       },
       {
-        id: 3,
+        id: 7,
+        subject: "programming",
+        skillArea: "javascript_basics",
+        question: "What is the difference between '==' and '===' in JavaScript?",
+        options: ["No difference", "=== checks type and value, == only checks value", "== checks type and value, === only checks value", "Both are deprecated"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "=== performs strict equality checking both type and value, while == performs loose equality with type coercion."
+      },
+      {
+        id: 8,
+        subject: "programming",
+        skillArea: "javascript_basics",
+        question: "How do you create an array in JavaScript?",
+        options: ["var arr = {}", "var arr = []", "var arr = ()", "var arr = <>"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Arrays in JavaScript are created using square brackets []."
+      },
+      {
+        id: 9,
+        subject: "programming",
+        skillArea: "javascript_basics",
+        question: "What does 'this' keyword refer to in JavaScript?",
+        options: ["The current function", "The global object", "The object that owns the function", "The previous object"],
+        correctAnswer: 2,
+        difficulty: "intermediate",
+        explanation: "The 'this' keyword refers to the object that is executing the current function."
+      },
+      {
+        id: 10,
+        subject: "programming",
+        skillArea: "javascript_basics",
+        question: "Which method is used to add an element to the end of an array?",
+        options: ["push()", "add()", "append()", "insert()"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "The push() method adds one or more elements to the end of an array."
+      },
+      
+      // Data Structures & Algorithms (5 questions)
+      {
+        id: 11,
         subject: "programming",
         skillArea: "data_structures",
         question: "What is the time complexity of accessing an element in an array by index?",
@@ -38,11 +123,105 @@ async function createSampleQuestions(subject: string) {
         correctAnswer: 0,
         difficulty: "intermediate",
         explanation: "Array access by index is O(1) constant time because arrays provide direct memory access."
+      },
+      {
+        id: 12,
+        subject: "programming",
+        skillArea: "data_structures",
+        question: "Which data structure follows LIFO (Last In, First Out) principle?",
+        options: ["Queue", "Stack", "Array", "Linked List"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Stack follows LIFO principle where the last element added is the first one to be removed."
+      },
+      {
+        id: 13,
+        subject: "programming",
+        skillArea: "data_structures",
+        question: "What is the average time complexity of binary search?",
+        options: ["O(1)", "O(n)", "O(log n)", "O(n log n)"],
+        correctAnswer: 2,
+        difficulty: "intermediate",
+        explanation: "Binary search has O(log n) time complexity as it divides the search space in half each iteration."
+      },
+      {
+        id: 14,
+        subject: "programming",
+        skillArea: "data_structures",
+        question: "Which sorting algorithm has the best average-case time complexity?",
+        options: ["Bubble Sort", "Selection Sort", "Quick Sort", "Insertion Sort"],
+        correctAnswer: 2,
+        difficulty: "advanced",
+        explanation: "Quick Sort has O(n log n) average-case time complexity, which is optimal for comparison-based sorting."
+      },
+      {
+        id: 15,
+        subject: "programming",
+        skillArea: "data_structures",
+        question: "What is a hash table's average time complexity for insertion?",
+        options: ["O(1)", "O(n)", "O(log n)", "O(n²)"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "Hash tables provide O(1) average time complexity for insertion, search, and deletion operations."
+      },
+      
+      // Object-Oriented Programming (5 questions)
+      {
+        id: 16,
+        subject: "programming",
+        skillArea: "oop_concepts",
+        question: "What is encapsulation in OOP?",
+        options: ["Creating multiple objects", "Hiding internal implementation details", "Inheriting from parent class", "Overriding methods"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Encapsulation is the practice of hiding internal implementation details and exposing only necessary interfaces."
+      },
+      {
+        id: 17,
+        subject: "programming",
+        skillArea: "oop_concepts",
+        question: "Which OOP principle allows a child class to inherit properties from a parent class?",
+        options: ["Polymorphism", "Encapsulation", "Inheritance", "Abstraction"],
+        correctAnswer: 2,
+        difficulty: "beginner",
+        explanation: "Inheritance allows a class to inherit properties and methods from another class."
+      },
+      {
+        id: 18,
+        subject: "programming",
+        skillArea: "oop_concepts",
+        question: "What is polymorphism in OOP?",
+        options: ["Having multiple constructors", "Objects taking multiple forms", "Creating multiple classes", "Using multiple inheritance"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Polymorphism allows objects of different types to be treated as objects of a common base type."
+      },
+      {
+        id: 19,
+        subject: "programming",
+        skillArea: "oop_concepts",
+        question: "What is method overriding?",
+        options: ["Creating new methods", "Redefining inherited methods", "Calling parent methods", "Deleting methods"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Method overriding allows a subclass to provide a specific implementation of a method defined in its parent class."
+      },
+      {
+        id: 20,
+        subject: "programming",
+        skillArea: "oop_concepts",
+        question: "What is the purpose of a constructor in OOP?",
+        options: ["To destroy objects", "To initialize objects", "To copy objects", "To compare objects"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "A constructor is a special method used to initialize objects when they are created."
       }
     ],
+    
     data_science: [
+      // Statistics (5 questions)
       {
-        id: 4,
+        id: 21,
         subject: "data_science",
         skillArea: "statistics",
         question: "What does a p-value represent in statistical testing?",
@@ -52,7 +231,49 @@ async function createSampleQuestions(subject: string) {
         explanation: "A p-value represents the probability of observing results as extreme as those observed, assuming the null hypothesis is true."
       },
       {
-        id: 5,
+        id: 22,
+        subject: "data_science",
+        skillArea: "statistics",
+        question: "What is the difference between population and sample?",
+        options: ["No difference", "Population is larger than sample", "Population includes all data, sample is a subset", "Sample is more accurate"],
+        correctAnswer: 2,
+        difficulty: "beginner",
+        explanation: "Population refers to the entire group being studied, while a sample is a subset of the population."
+      },
+      {
+        id: 23,
+        subject: "data_science",
+        skillArea: "statistics",
+        question: "What does standard deviation measure?",
+        options: ["Central tendency", "Spread of data", "Correlation", "Probability"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Standard deviation measures how spread out the data points are from the mean."
+      },
+      {
+        id: 24,
+        subject: "data_science",
+        skillArea: "statistics",
+        question: "What is Type I error in hypothesis testing?",
+        options: ["Accepting false null hypothesis", "Rejecting true null hypothesis", "Incorrect sample size", "Wrong test statistic"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Type I error occurs when we reject a null hypothesis that is actually true (false positive)."
+      },
+      {
+        id: 25,
+        subject: "data_science",
+        skillArea: "statistics",
+        question: "What is the correlation coefficient range?",
+        options: ["0 to 1", "-1 to 1", "0 to 100", "-100 to 100"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Correlation coefficient ranges from -1 (perfect negative correlation) to 1 (perfect positive correlation)."
+      },
+      
+      // Machine Learning (5 questions)
+      {
+        id: 26,
         subject: "data_science",
         skillArea: "machine_learning",
         question: "Which algorithm is best suited for linear regression problems?",
@@ -60,11 +281,157 @@ async function createSampleQuestions(subject: string) {
         correctAnswer: 1,
         difficulty: "beginner",
         explanation: "Linear Regression is specifically designed for predicting continuous target variables with linear relationships."
+      },
+      {
+        id: 27,
+        subject: "data_science",
+        skillArea: "machine_learning",
+        question: "What is overfitting in machine learning?",
+        options: ["Model performs well on all data", "Model memorizes training data but fails on new data", "Model is too simple", "Model has too few parameters"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Overfitting occurs when a model learns the training data too well, including noise, and fails to generalize."
+      },
+      {
+        id: 28,
+        subject: "data_science",
+        skillArea: "machine_learning",
+        question: "What is the purpose of cross-validation?",
+        options: ["To increase model complexity", "To evaluate model performance", "To reduce training time", "To add more features"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Cross-validation is used to assess how well a model will generalize to new, unseen data."
+      },
+      {
+        id: 29,
+        subject: "data_science",
+        skillArea: "machine_learning",
+        question: "Which is an unsupervised learning algorithm?",
+        options: ["Linear Regression", "Decision Trees", "K-Means Clustering", "Support Vector Machines"],
+        correctAnswer: 2,
+        difficulty: "beginner",
+        explanation: "K-Means Clustering is unsupervised as it finds patterns in data without labeled examples."
+      },
+      {
+        id: 30,
+        subject: "data_science",
+        skillArea: "machine_learning",
+        question: "What is feature scaling in machine learning?",
+        options: ["Adding new features", "Removing features", "Normalizing feature ranges", "Creating polynomial features"],
+        correctAnswer: 2,
+        difficulty: "intermediate",
+        explanation: "Feature scaling normalizes the range of features so they contribute equally to model training."
+      },
+      
+      // Data Analysis (5 questions)
+      {
+        id: 31,
+        subject: "data_science",
+        skillArea: "data_analysis",
+        question: "What is pandas primarily used for?",
+        options: ["Machine learning", "Data manipulation and analysis", "Data visualization", "Deep learning"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Pandas is a Python library primarily used for data manipulation and analysis with DataFrames."
+      },
+      {
+        id: 32,
+        subject: "data_science",
+        skillArea: "data_analysis",
+        question: "What does SQL stand for?",
+        options: ["Structured Query Language", "Statistical Query Language", "Simple Query Language", "Standard Query Language"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "SQL stands for Structured Query Language, used for managing relational databases."
+      },
+      {
+        id: 33,
+        subject: "data_science",
+        skillArea: "data_analysis",
+        question: "What is the purpose of data cleaning?",
+        options: ["To increase data size", "To remove errors and inconsistencies", "To add new columns", "To create backups"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Data cleaning involves identifying and correcting errors, inconsistencies, and missing values in datasets."
+      },
+      {
+        id: 34,
+        subject: "data_science",
+        skillArea: "data_analysis",
+        question: "Which chart type is best for showing correlation between two variables?",
+        options: ["Bar chart", "Pie chart", "Scatter plot", "Line chart"],
+        correctAnswer: 2,
+        difficulty: "beginner",
+        explanation: "Scatter plots are ideal for visualizing the relationship between two continuous variables."
+      },
+      {
+        id: 35,
+        subject: "data_science",
+        skillArea: "data_analysis",
+        question: "What is ETL in data processing?",
+        options: ["Extract, Transform, Load", "Evaluate, Test, Learn", "Estimate, Train, Learn", "Export, Transfer, Link"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "ETL stands for Extract, Transform, Load - a process for moving data from source to destination."
+      },
+      
+      // Deep Learning (5 questions)
+      {
+        id: 36,
+        subject: "data_science",
+        skillArea: "deep_learning",
+        question: "What is a neural network?",
+        options: ["A type of database", "A network of interconnected nodes", "A programming language", "A data format"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "A neural network is a computational model inspired by biological neural networks, consisting of interconnected nodes."
+      },
+      {
+        id: 37,
+        subject: "data_science",
+        skillArea: "deep_learning",
+        question: "What is backpropagation?",
+        options: ["Forward pass through network", "Algorithm for training neural networks", "Data preprocessing step", "Model evaluation method"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Backpropagation is an algorithm used to train neural networks by propagating errors backwards through the network."
+      },
+      {
+        id: 38,
+        subject: "data_science",
+        skillArea: "deep_learning",
+        question: "What is a CNN commonly used for?",
+        options: ["Text processing", "Image recognition", "Time series analysis", "Database queries"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Convolutional Neural Networks (CNNs) are particularly effective for image recognition and computer vision tasks."
+      },
+      {
+        id: 39,
+        subject: "data_science",
+        skillArea: "deep_learning",
+        question: "What is the vanishing gradient problem?",
+        options: ["Gradients become too large", "Gradients become very small in deep networks", "No gradients computed", "Gradients are unstable"],
+        correctAnswer: 1,
+        difficulty: "advanced",
+        explanation: "Vanishing gradient problem occurs when gradients become exponentially small in deep networks, making training difficult."
+      },
+      {
+        id: 40,
+        subject: "data_science",
+        skillArea: "deep_learning",
+        question: "What is transfer learning?",
+        options: ["Moving data between systems", "Using pre-trained models for new tasks", "Learning multiple tasks", "Transferring code"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Transfer learning involves using knowledge from pre-trained models to solve related but different tasks."
       }
     ],
+    
     cybersecurity: [
+      // Network Security (5 questions)
       {
-        id: 6,
+        id: 41,
         subject: "cybersecurity",
         skillArea: "network_security",
         question: "What is the primary purpose of a firewall?",
@@ -72,11 +439,209 @@ async function createSampleQuestions(subject: string) {
         correctAnswer: 1,
         difficulty: "beginner",
         explanation: "Firewalls primarily filter network traffic based on predetermined security rules to protect networks."
+      },
+      {
+        id: 42,
+        subject: "cybersecurity",
+        skillArea: "network_security",
+        question: "What does VPN stand for?",
+        options: ["Virtual Private Network", "Very Private Network", "Verified Public Network", "Variable Protocol Network"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "VPN stands for Virtual Private Network, which creates secure connections over public networks."
+      },
+      {
+        id: 43,
+        subject: "cybersecurity",
+        skillArea: "network_security",
+        question: "What is a DDoS attack?",
+        options: ["Data theft", "Distributed Denial of Service", "Database corruption", "Device malware"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "DDoS (Distributed Denial of Service) attack overwhelms a system with traffic from multiple sources."
+      },
+      {
+        id: 44,
+        subject: "cybersecurity",
+        skillArea: "network_security",
+        question: "Which port is commonly used for HTTPS?",
+        options: ["80", "443", "22", "21"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Port 443 is the standard port for HTTPS (HTTP Secure) traffic."
+      },
+      {
+        id: 45,
+        subject: "cybersecurity",
+        skillArea: "network_security",
+        question: "What is network segmentation?",
+        options: ["Dividing network into smaller parts", "Combining networks", "Encrypting network traffic", "Monitoring network speed"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "Network segmentation divides a network into smaller, isolated segments to improve security and performance."
+      },
+      
+      // Cryptography (5 questions)
+      {
+        id: 46,
+        subject: "cybersecurity",
+        skillArea: "cryptography",
+        question: "What is the difference between symmetric and asymmetric encryption?",
+        options: ["No difference", "Symmetric uses one key, asymmetric uses two keys", "Asymmetric is faster", "Symmetric is more secure"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Symmetric encryption uses one key for both encryption and decryption, while asymmetric uses a key pair."
+      },
+      {
+        id: 47,
+        subject: "cybersecurity",
+        skillArea: "cryptography",
+        question: "What is a hash function used for?",
+        options: ["Encryption", "Creating fixed-size outputs from input", "Key generation", "Data compression"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Hash functions convert input data into fixed-size strings, commonly used for data integrity verification."
+      },
+      {
+        id: 48,
+        subject: "cybersecurity",
+        skillArea: "cryptography",
+        question: "What is PKI?",
+        options: ["Public Key Infrastructure", "Private Key Integration", "Password Key Interface", "Protected Key Installation"],
+        correctAnswer: 0,
+        difficulty: "intermediate",
+        explanation: "PKI (Public Key Infrastructure) is a framework for managing digital keys and certificates."
+      },
+      {
+        id: 49,
+        subject: "cybersecurity",
+        skillArea: "cryptography",
+        question: "What is a digital signature used for?",
+        options: ["Encryption", "Authentication and non-repudiation", "Data compression", "Password storage"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Digital signatures provide authentication, integrity, and non-repudiation for digital documents."
+      },
+      {
+        id: 50,
+        subject: "cybersecurity",
+        skillArea: "cryptography",
+        question: "Which is considered a strong encryption algorithm?",
+        options: ["DES", "AES", "ROT13", "Caesar cipher"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "AES (Advanced Encryption Standard) is currently considered a strong and widely used encryption algorithm."
+      },
+      
+      // Security Threats (5 questions)
+      {
+        id: 51,
+        subject: "cybersecurity",
+        skillArea: "security_threats",
+        question: "What is phishing?",
+        options: ["Hardware attack", "Social engineering attack via fake communications", "Network intrusion", "Malware infection"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Phishing is a social engineering attack that uses fake communications to steal sensitive information."
+      },
+      {
+        id: 52,
+        subject: "cybersecurity",
+        skillArea: "security_threats",
+        question: "What is malware?",
+        options: ["Malicious software", "Network protocol", "Security tool", "Encryption method"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "Malware is malicious software designed to damage, disrupt, or gain unauthorized access to systems."
+      },
+      {
+        id: 53,
+        subject: "cybersecurity",
+        skillArea: "security_threats",
+        question: "What is a zero-day vulnerability?",
+        options: ["A patched security flaw", "An unknown security flaw", "A network outage", "A password breach"],
+        correctAnswer: 1,
+        difficulty: "advanced",
+        explanation: "A zero-day vulnerability is a security flaw unknown to security vendors and without available patches."
+      },
+      {
+        id: 54,
+        subject: "cybersecurity",
+        skillArea: "security_threats",
+        question: "What is ransomware?",
+        options: ["Free software", "Malware that encrypts files for ransom", "Antivirus program", "Network monitoring tool"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Ransomware is malware that encrypts victim's files and demands payment for the decryption key."
+      },
+      {
+        id: 55,
+        subject: "cybersecurity",
+        skillArea: "security_threats",
+        question: "What is social engineering?",
+        options: ["Building social networks", "Manipulating people to reveal information", "Engineering software", "Social media management"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Social engineering manipulates people psychologically to divulge confidential information or perform actions."
+      },
+      
+      // Incident Response (5 questions)
+      {
+        id: 56,
+        subject: "cybersecurity",
+        skillArea: "incident_response",
+        question: "What is the first step in incident response?",
+        options: ["Recovery", "Detection and analysis", "Containment", "Post-incident review"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Detection and analysis is the first step to identify and understand the security incident."
+      },
+      {
+        id: 57,
+        subject: "cybersecurity",
+        skillArea: "incident_response",
+        question: "What is forensic analysis in cybersecurity?",
+        options: ["Network design", "Investigating security incidents", "Installing security tools", "Training users"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Forensic analysis involves investigating security incidents to understand what happened and gather evidence."
+      },
+      {
+        id: 58,
+        subject: "cybersecurity",
+        skillArea: "incident_response",
+        question: "What is containment in incident response?",
+        options: ["Preventing incident spread", "Documenting incidents", "Training staff", "Updating software"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "Containment aims to prevent the security incident from spreading and causing further damage."
+      },
+      {
+        id: 59,
+        subject: "cybersecurity",
+        skillArea: "incident_response",
+        question: "What is a security playbook?",
+        options: ["Security training material", "Predefined response procedures", "Security software", "Network diagram"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "A security playbook contains predefined procedures and steps for responding to specific security incidents."
+      },
+      {
+        id: 60,
+        subject: "cybersecurity",
+        skillArea: "incident_response",
+        question: "What should be done after incident recovery?",
+        options: ["Nothing", "Post-incident review and lessons learned", "Immediate system upgrade", "Staff replacement"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Post-incident review analyzes the response to identify improvements and prevent future incidents."
       }
     ],
+    
     cloud_computing: [
+      // AWS Basics (5 questions)
       {
-        id: 7,
+        id: 61,
         subject: "cloud_computing",
         skillArea: "aws_basics",
         question: "What does EC2 stand for in AWS?",
@@ -84,6 +649,202 @@ async function createSampleQuestions(subject: string) {
         correctAnswer: 0,
         difficulty: "beginner",
         explanation: "EC2 stands for Elastic Compute Cloud, which provides scalable virtual servers in the cloud."
+      },
+      {
+        id: 62,
+        subject: "cloud_computing",
+        skillArea: "aws_basics",
+        question: "What is AWS S3 primarily used for?",
+        options: ["Computing power", "Object storage", "Database management", "Network routing"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "S3 (Simple Storage Service) is AWS's object storage service for storing and retrieving data."
+      },
+      {
+        id: 63,
+        subject: "cloud_computing",
+        skillArea: "aws_basics",
+        question: "What is an AWS VPC?",
+        options: ["Virtual Private Cloud", "Very Powerful Computer", "Virtual Processing Center", "Verified Public Cloud"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "VPC (Virtual Private Cloud) allows you to create isolated network environments in AWS."
+      },
+      {
+        id: 64,
+        subject: "cloud_computing",
+        skillArea: "aws_basics",
+        question: "What is AWS Lambda?",
+        options: ["Database service", "Serverless computing service", "Storage service", "Monitoring service"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "AWS Lambda is a serverless computing service that runs code without managing servers."
+      },
+      {
+        id: 65,
+        subject: "cloud_computing",
+        skillArea: "aws_basics",
+        question: "What is the AWS shared responsibility model?",
+        options: ["AWS handles everything", "Customer handles everything", "Security responsibilities are shared", "Only applies to storage"],
+        correctAnswer: 2,
+        difficulty: "intermediate",
+        explanation: "The shared responsibility model divides security responsibilities between AWS and the customer."
+      },
+      
+      // Cloud Architecture (5 questions)
+      {
+        id: 66,
+        subject: "cloud_computing",
+        skillArea: "cloud_architecture",
+        question: "What is horizontal scaling?",
+        options: ["Adding more power to existing servers", "Adding more servers", "Reducing server count", "Changing server location"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Horizontal scaling involves adding more servers to handle increased load."
+      },
+      {
+        id: 67,
+        subject: "cloud_computing",
+        skillArea: "cloud_architecture",
+        question: "What is a microservices architecture?",
+        options: ["Single large application", "Small independent services", "Miniature computers", "Reduced functionality"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Microservices architecture breaks applications into small, independent services that communicate via APIs."
+      },
+      {
+        id: 68,
+        subject: "cloud_computing",
+        skillArea: "cloud_architecture",
+        question: "What is load balancing?",
+        options: ["Reducing server load", "Distributing traffic across servers", "Balancing server costs", "Managing server weights"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Load balancing distributes incoming traffic across multiple servers to ensure reliability and performance."
+      },
+      {
+        id: 69,
+        subject: "cloud_computing",
+        skillArea: "cloud_architecture",
+        question: "What is auto-scaling?",
+        options: ["Manual server adjustment", "Automatic resource adjustment based on demand", "Fixed resource allocation", "Server downsizing"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Auto-scaling automatically adjusts computing resources based on current demand and predefined rules."
+      },
+      {
+        id: 70,
+        subject: "cloud_computing",
+        skillArea: "cloud_architecture",
+        question: "What is a CDN?",
+        options: ["Cloud Database Network", "Content Delivery Network", "Computer Data Network", "Centralized Data Node"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "CDN (Content Delivery Network) distributes content globally to reduce latency and improve performance."
+      },
+      
+      // DevOps (5 questions)
+      {
+        id: 71,
+        subject: "cloud_computing",
+        skillArea: "devops",
+        question: "What is CI/CD?",
+        options: ["Cloud Infrastructure/Cloud Deployment", "Continuous Integration/Continuous Deployment", "Computer Integration/Code Development", "Central Intelligence/Central Database"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "CI/CD stands for Continuous Integration/Continuous Deployment, automating code integration and deployment."
+      },
+      {
+        id: 72,
+        subject: "cloud_computing",
+        skillArea: "devops",
+        question: "What is Docker used for?",
+        options: ["Database management", "Containerization", "Network monitoring", "File storage"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "Docker is a platform for containerizing applications, making them portable and consistent across environments."
+      },
+      {
+        id: 73,
+        subject: "cloud_computing",
+        skillArea: "devops",
+        question: "What is Kubernetes?",
+        options: ["Programming language", "Container orchestration platform", "Database system", "Monitoring tool"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Kubernetes is a container orchestration platform for automating deployment, scaling, and management of containers."
+      },
+      {
+        id: 74,
+        subject: "cloud_computing",
+        skillArea: "devops",
+        question: "What is Infrastructure as Code (IaC)?",
+        options: ["Writing application code", "Managing infrastructure through code", "Code documentation", "Software testing"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "IaC manages and provisions infrastructure through machine-readable definition files rather than manual processes."
+      },
+      {
+        id: 75,
+        subject: "cloud_computing",
+        skillArea: "devops",
+        question: "What is the purpose of version control in DevOps?",
+        options: ["Track code changes", "Monitor performance", "Manage servers", "Store databases"],
+        correctAnswer: 0,
+        difficulty: "beginner",
+        explanation: "Version control tracks changes to code over time, enabling collaboration and rollback capabilities."
+      },
+      
+      // Cloud Security (5 questions)
+      {
+        id: 76,
+        subject: "cloud_computing",
+        skillArea: "cloud_security",
+        question: "What is IAM in cloud computing?",
+        options: ["Internet Access Management", "Identity and Access Management", "Integrated Application Management", "Infrastructure Asset Management"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "IAM (Identity and Access Management) controls who can access what resources in cloud environments."
+      },
+      {
+        id: 77,
+        subject: "cloud_computing",
+        skillArea: "cloud_security",
+        question: "What is encryption at rest?",
+        options: ["Encrypting data in transit", "Encrypting stored data", "Encrypting network traffic", "Encrypting applications"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Encryption at rest protects data while it's stored on disk or in databases."
+      },
+      {
+        id: 78,
+        subject: "cloud_computing",
+        skillArea: "cloud_security",
+        question: "What is multi-factor authentication (MFA)?",
+        options: ["Single password", "Multiple authentication methods", "Multiple users", "Multiple applications"],
+        correctAnswer: 1,
+        difficulty: "beginner",
+        explanation: "MFA requires multiple forms of verification to authenticate user identity, enhancing security."
+      },
+      {
+        id: 79,
+        subject: "cloud_computing",
+        skillArea: "cloud_security",
+        question: "What is a security group in cloud computing?",
+        options: ["Group of security professionals", "Virtual firewall rules", "Security training group", "Backup security system"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Security groups act as virtual firewalls controlling inbound and outbound traffic to cloud resources."
+      },
+      {
+        id: 80,
+        subject: "cloud_computing",
+        skillArea: "cloud_security",
+        question: "What is the principle of least privilege?",
+        options: ["Give maximum access", "Give minimum necessary access", "Give equal access to all", "Give temporary access"],
+        correctAnswer: 1,
+        difficulty: "intermediate",
+        explanation: "Principle of least privilege grants users only the minimum access rights needed to perform their functions."
       }
     ]
   };

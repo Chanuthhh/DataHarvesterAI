@@ -109,6 +109,7 @@ AdaptiveLearn is a modern adaptive learning platform built with TypeScript, Reac
 ```
 Changelog:
 - June 24, 2025. Initial setup
+- January 2, 2025. Enhanced diagnostic quiz system with 20 questions per assessment category (Programming & Development, Data Science & AI, Cybersecurity, Cloud Computing)
 ```
 
 ## User Preferences
