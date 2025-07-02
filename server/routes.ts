@@ -1506,14 +1506,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Diagnostic quiz endpoints
-  app.get('/api/diagnostic/questions/:subject', isAuthenticated, async (req: any, res) => {
+  app.get('/api/diagnostic/questions', isAuthenticated, async (req: any, res) => {
     try {
-      const { subject } = req.params;
-      const questions = await storage.getQuizQuestions(subject, 15);
+      const { subject } = req.query;
+      console.log("Fetching questions for subject:", subject);
+      
+      const questions = await storage.getQuizQuestions(subject, 20);
+      console.log("Questions from storage:", questions.length);
       
       if (questions.length === 0) {
         // Create sample questions if none exist
         const sampleQuestions = createSampleQuestions(subject);
+        console.log("Sample questions created:", sampleQuestions.length);
         res.json(sampleQuestions);
       } else {
         res.json(questions);
