@@ -31,8 +31,8 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
-      // For demo purposes, redirect to Replit Auth
-      window.location.href = "/api/login";
+      // For now, redirect to demo mode until email auth is implemented
+      window.location.href = "/dashboard";
     } catch (error) {
       toast({
         title: "Error",
@@ -42,10 +42,6 @@ export default function SignIn() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleReplitAuth = () => {
-    window.location.href = "/api/login";
   };
 
   const handleDemoMode = () => {
@@ -134,30 +130,10 @@ export default function SignIn() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* Replit Auth Button */}
-                <Button 
-                  onClick={handleReplitAuth}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                  size="lg"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2" />
-                  Continue with Replit
-                </Button>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">Or try demo mode</span>
-                  </div>
-                </div>
-
                 {/* Demo Mode Button */}
                 <Button 
                   onClick={handleDemoMode}
-                  variant="outline"
-                  className="w-full"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                   size="lg"
                 >
                   <Brain className="h-4 w-4 mr-2" />
@@ -233,10 +209,10 @@ export default function SignIn() {
                 <div className="text-center text-sm text-slate-600">
                   Don't have an account?{" "}
                   <button 
-                    onClick={handleReplitAuth}
+                    onClick={handleDemoMode}
                     className="text-blue-600 hover:underline font-medium"
                   >
-                    Sign up with Replit
+                    Start with Demo
                   </button>
                 </div>
               </CardContent>
