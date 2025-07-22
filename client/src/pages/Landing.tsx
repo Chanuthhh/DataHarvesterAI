@@ -3,7 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { GraduationCap, Bot, Target, TrendingUp, BarChart3, Users } from "lucide-react";
 
 export default function Landing() {
-  const handleLogin = () => {
+  const handleSignIn = () => {
+    window.location.href = "/signin";
+  };
+  
+  const handleDemo = () => {
     window.location.href = "/dashboard";
   };
 
@@ -21,9 +25,14 @@ export default function Landing() {
               <p className="text-sm text-slate-500">v1.0.0</p>
             </div>
           </div>
-          <Button onClick={handleLogin} className="bg-blue-600 hover:bg-blue-700">
-            Try Demo
-          </Button>
+          <div className="flex items-center space-x-3">
+            <Button onClick={handleDemo} variant="outline">
+              Try Demo
+            </Button>
+            <Button onClick={handleSignIn} className="bg-blue-600 hover:bg-blue-700">
+              Sign In
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -37,9 +46,14 @@ export default function Landing() {
             Experience personalized learning paths designed to meet your unique needs. 
             Discover skill gap analysis and AI-powered recommendations that keep you engaged and motivated.
           </p>
-          <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-            Start Learning Today
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <Button onClick={handleSignIn} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
+              Get Started
+            </Button>
+            <Button onClick={handleDemo} size="lg" variant="outline" className="text-lg px-8 py-3">
+              Try Demo
+            </Button>
+          </div>
         </div>
 
         {/* Features Grid */}
