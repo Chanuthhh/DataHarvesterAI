@@ -3,6 +3,7 @@ import {
   courses,
   learningPaths,
   skillAssessments,
+  studyGroups,
   chatMessages,
   activities,
   userProfiles,
@@ -19,6 +20,8 @@ import {
   type InsertLearningPath,
   type SkillAssessment,
   type InsertSkillAssessment,
+  type StudyGroup,
+  type InsertStudyGroup,
   type ChatMessage,
   type InsertChatMessage,
   type Activity,
@@ -62,6 +65,11 @@ export interface IStorage {
   getSkillAssessments(userId: string): Promise<SkillAssessment[]>;
   createSkillAssessment(assessment: InsertSkillAssessment): Promise<SkillAssessment>;
   updateSkillAssessment(id: number, assessment: Partial<InsertSkillAssessment>): Promise<SkillAssessment>;
+  
+  // Study group operations
+  getStudyGroups(userId: string): Promise<StudyGroup[]>;
+  createStudyGroup(studyGroup: InsertStudyGroup): Promise<StudyGroup>;
+  updateStudyGroup(id: number, studyGroup: Partial<InsertStudyGroup>): Promise<StudyGroup>;
   
   // Chat operations
   getChatMessages(userId: string, limit?: number): Promise<ChatMessage[]>;
@@ -216,6 +224,32 @@ export class DatabaseStorage implements IStorage {
       .where(eq(skillAssessments.id, id))
       .returning();
     return updatedAssessment;
+  }
+  
+  // Study group operations
+  async getStudyGroups(userId: string): Promise<StudyGroup[]> {
+    return await db
+      .select()
+      .from(studyGroups)
+      .where(eq(studyGroups.userId, userId))
+      .orderBy(desc(studyGroups.createdAt));
+  }
+  
+  async createStudyGroup(studyGroup: InsertStudyGroup): Promise<StudyGroup> {
+    const [newStudyGroup] = await db
+      .insert(studyGroups)
+      .values(studyGroup)
+      .returning();
+    return newStudyGroup;
+  }
+  
+  async updateStudyGroup(id: number, studyGroup: Partial<InsertStudyGroup>): Promise<StudyGroup> {
+    const [updatedStudyGroup] = await db
+      .update(studyGroups)
+      .set({ ...studyGroup, updatedAt: new Date() })
+      .where(eq(studyGroups.id, id))
+      .returning();
+    return updatedStudyGroup;
   }
   
   // Chat operations

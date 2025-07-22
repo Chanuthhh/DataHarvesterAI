@@ -121,6 +121,21 @@ export const achievements = pgTable("achievements", {
   unlockedAt: timestamp("unlocked_at").defaultNow(),
 });
 
+export const studyGroups = pgTable("study_groups", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  name: varchar("name").notNull(),
+  description: text("description").notNull(),
+  category: varchar("category").notNull(),
+  level: varchar("level").notNull(),
+  memberCount: integer("member_count").default(1),
+  maxMembers: integer("max_members").default(20),
+  meetingDay: varchar("meeting_day"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const studyBuddyChats = pgTable("study_buddy_chats", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -238,6 +253,13 @@ export const achievementsRelations = relations(achievements, ({ one }) => ({
   }),
 }));
 
+export const studyGroupsRelations = relations(studyGroups, ({ one }) => ({
+  user: one(users, {
+    fields: [studyGroups.userId],
+    references: [users.id],
+  }),
+}));
+
 export const studyBuddyChatsRelations = relations(studyBuddyChats, ({ one }) => ({
   user: one(users, {
     fields: [studyBuddyChats.userId],
@@ -298,6 +320,12 @@ export const insertAchievementSchema = createInsertSchema(achievements).omit({
   unlockedAt: true,
 });
 
+export const insertStudyGroupSchema = createInsertSchema(studyGroups).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertStudyBuddyChatSchema = createInsertSchema(studyBuddyChats).omit({
   id: true,
   createdAt: true,
@@ -335,6 +363,8 @@ export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 export type Achievement = typeof achievements.$inferSelect;
+export type InsertStudyGroup = z.infer<typeof insertStudyGroupSchema>;
+export type StudyGroup = typeof studyGroups.$inferSelect;
 export type InsertStudyBuddyChat = z.infer<typeof insertStudyBuddyChatSchema>;
 export type StudyBuddyChat = typeof studyBuddyChats.$inferSelect;
 

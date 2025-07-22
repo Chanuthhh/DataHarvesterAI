@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema } from "@shared/schema";
+import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertStudyGroupSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
 
 // Helper functions for diagnostic quiz
@@ -1094,9 +1094,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Learning paths endpoints
-  app.get('/api/learning-paths', isAuthenticated, async (req: any, res) => {
+  app.get('/api/learning-paths', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const learningPaths = await storage.getLearningPaths(userId);
       res.json(learningPaths);
     } catch (error) {
@@ -1138,9 +1138,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Skill assessment endpoints
-  app.get('/api/skill-assessments', isAuthenticated, async (req: any, res) => {
+  app.get('/api/skill-assessments', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const assessments = await storage.getSkillAssessments(userId);
       res.json(assessments);
     } catch (error) {
@@ -1152,9 +1152,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/skill-assessments', async (req: any, res) => {
     try {
       const userId = 'demo-user-123';
+      
+      // Convert string levels to numbers
+      const levelMapping = {
+        'Beginner': 3,
+        'Intermediate': 6,
+        'Advanced': 9
+      };
+      
       const assessmentData = insertSkillAssessmentSchema.parse({
         ...req.body,
         userId,
+        currentLevel: levelMapping[req.body.currentLevel as keyof typeof levelMapping] || 3,
+        targetLevel: levelMapping[req.body.targetLevel as keyof typeof levelMapping] || 6,
       });
       
       const assessment = await storage.createSkillAssessment(assessmentData);
@@ -1521,34 +1531,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Study groups endpoints
-  app.get('/api/study-groups', isAuthenticated, async (req: any, res) => {
+  app.get('/api/study-groups', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      // For now return sample data since we don't have study groups in storage
-      const studyGroups = [
-        {
-          id: 1,
-          name: "JavaScript Fundamentals",
-          description: "Learn JavaScript basics together with fellow beginners",
-          members: 12,
-          category: "Programming",
-          nextSession: "2024-06-04T18:00:00Z",
-          isJoined: true,
-          level: "Beginner",
-          userId
-        },
-        {
-          id: 2,
-          name: "Data Science Study Circle", 
-          description: "Explore data analysis and machine learning concepts",
-          members: 8,
-          category: "Data Science",
-          nextSession: "2024-06-05T19:30:00Z",
-          isJoined: false,
-          level: "Intermediate",
-          userId
-        }
-      ];
+      const userId = 'demo-user-123';
+      const studyGroups = await storage.getStudyGroups(userId);
       res.json(studyGroups);
     } catch (error) {
       console.error("Error fetching study groups:", error);
@@ -1559,14 +1545,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/study-groups', async (req: any, res) => {
     try {
       const userId = 'demo-user-123';
-      const groupData = {
+      const studyGroupData = insertStudyGroupSchema.parse({
         ...req.body,
         userId,
-        id: Math.floor(Math.random() * 1000),
-        members: 1,
-        isJoined: true,
-        nextSession: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-      };
+      });
+      
+      const studyGroup = await storage.createStudyGroup(studyGroupData);
       
       // Award XP for study group creation
       await storage.updateUserXP(userId, 15);
@@ -1576,14 +1560,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createActivity({
         userId,
         type: 'study_group_created',
-        description: `Created study group: ${groupData.name}`,
-        metadata: { groupId: groupData.id },
+        description: `Created study group: ${studyGroup.name}`,
+        metadata: { groupId: studyGroup.id },
       });
       
       // Check for new achievements
       await storage.checkAndAwardAchievements(userId);
       
-      res.json(groupData);
+      res.json(studyGroup);
     } catch (error) {
       console.error("Error creating study group:", error);
       res.status(500).json({ message: "Failed to create study group" });
