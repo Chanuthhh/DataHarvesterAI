@@ -32,20 +32,10 @@ export default function InitializeSampleData() {
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      console.error("Error initializing sample data:", error);
       toast({
         title: "Error",
-        description: "Failed to initialize sample data",
+        description: "Failed to initialize sample data. Please try again.",
         variant: "destructive",
       });
     },

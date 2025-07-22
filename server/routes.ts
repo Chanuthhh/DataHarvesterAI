@@ -1182,9 +1182,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Initialize sample data endpoint
-  app.post('/api/initialize-sample-data', isAuthenticated, async (req: any, res) => {
+  app.post('/api/initialize-sample-data', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       
       // Check if user already has data
       const existingCourses = await storage.getCourses(userId);
