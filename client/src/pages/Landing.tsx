@@ -4,7 +4,7 @@ import { GraduationCap, Bot, Target, TrendingUp, BarChart3, Users } from "lucide
 
 export default function Landing() {
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/dashboard";
   };
 
   return (
@@ -22,7 +22,7 @@ export default function Landing() {
             </div>
           </div>
           <Button onClick={handleLogin} className="bg-blue-600 hover:bg-blue-700">
-            Sign In
+            Try Demo
           </Button>
         </div>
       </header>
