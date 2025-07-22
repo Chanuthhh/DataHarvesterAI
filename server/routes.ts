@@ -959,17 +959,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', async (req: any, res) => {
     try {
-      // For development/demo purposes, create a mock user
-      const mockUser = {
-        id: 'demo-user-123',
-        email: 'demo@adaptivelearn.com',
-        firstName: 'Demo',
-        lastName: 'User',
-        profileImageUrl: null,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-      res.json(mockUser);
+      // Get the demo user from the database
+      const user = await storage.getUser('demo-user-123');
+      if (user) {
+        res.json(user);
+      } else {
+        // Create demo user if it doesn't exist
+        const newUser = await storage.upsertUser({
+          id: 'demo-user-123',
+          email: 'demo@adaptivelearn.com',
+          firstName: 'Demo',
+          lastName: 'User',
+          profileImageUrl: null
+        });
+        res.json(newUser);
+      }
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
