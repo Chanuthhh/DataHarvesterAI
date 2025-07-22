@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, Calendar, Target, Award, BookOpen, Clock } from "lucide-react";
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
 
 export default function ProgressPage() {
   const { data: stats, isLoading: statsLoading } = useQuery({
@@ -19,7 +21,11 @@ export default function ProgressPage() {
 
   if (statsLoading || coursesLoading || activitiesLoading) {
     return (
-      <div className="p-6">
+      <div className="flex h-screen overflow-hidden bg-slate-50">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <Header />
+          <main className="flex-1 overflow-auto p-6">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-slate-900">Learning Progress</h1>
           <p className="text-slate-600">Track your learning journey and achievements</p>
@@ -35,13 +41,19 @@ export default function ProgressPage() {
               </CardContent>
             </Card>
           ))}
-        </div>
+          </div>
+        </main>
       </div>
+    </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="flex h-screen overflow-hidden bg-slate-50">
+      <Sidebar />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        <main className="flex-1 overflow-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-slate-900">Learning Progress</h1>
         <p className="text-slate-600">Track your learning journey and achievements</p>
@@ -234,6 +246,8 @@ export default function ProgressPage() {
             </div>
           </CardContent>
         </Card>
+      </div>
+        </main>
       </div>
     </div>
   );

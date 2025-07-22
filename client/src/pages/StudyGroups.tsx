@@ -62,20 +62,10 @@ export default function StudyGroups() {
       form.reset();
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      console.error("Error creating study group:", error);
       toast({
         title: "Error",
-        description: "Failed to create study group",
+        description: "Failed to create study group. Please try again.",
         variant: "destructive",
       });
     },

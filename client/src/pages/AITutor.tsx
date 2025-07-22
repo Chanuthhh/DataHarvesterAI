@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Bot, Send, MessageSquare, Lightbulb, Target } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
 
 interface ChatMessage {
   id: number;
@@ -35,20 +36,10 @@ export default function AITutor() {
       setInputMessage("");
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      console.error("Error sending message:", error);
       toast({
         title: "Error",
-        description: "Failed to send message",
+        description: "Failed to send message. Please try again.",
         variant: "destructive",
       });
     },
@@ -75,7 +66,11 @@ export default function AITutor() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="flex h-screen overflow-hidden bg-slate-50">
+      <Sidebar />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        <main className="flex-1 overflow-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-slate-900">AI Learning Tutor</h1>
         <p className="text-slate-600">Get personalized learning guidance and recommendations</p>
@@ -253,6 +248,8 @@ export default function AITutor() {
             </CardContent>
           </Card>
         </div>
+      </div>
+        </main>
       </div>
     </div>
   );
