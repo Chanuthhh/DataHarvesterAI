@@ -168,7 +168,7 @@ export default function Landing() {
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <GraduationCap className="h-4 w-4 text-white" />
             </div>
-            <span className="text-slate-600">© 2024 AdaptiveLearn. All rights reserved.</span>
+            <span className="text-slate-600">© 2025 AdaptiveLearn. All rights reserved.</span>
           </div>
           <div className="flex space-x-6 text-sm text-slate-500">
             <a href="#" className="hover:text-slate-700">Privacy Policy</a>
