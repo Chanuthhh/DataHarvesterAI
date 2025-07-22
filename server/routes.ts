@@ -957,11 +957,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // For development/demo purposes, create a mock user
+      const mockUser = {
+        id: 'demo-user-123',
+        email: 'demo@adaptivelearn.com',
+        firstName: 'Demo',
+        lastName: 'User',
+        profileImageUrl: null,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      res.json(mockUser);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -969,9 +977,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard stats
-  app.get('/api/dashboard/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/dashboard/stats', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const stats = await storage.getDashboardStats(userId);
       res.json(stats);
     } catch (error) {
@@ -981,9 +989,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Courses endpoints
-  app.get('/api/courses', isAuthenticated, async (req: any, res) => {
+  app.get('/api/courses', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const courses = await storage.getCourses(userId);
       res.json(courses);
     } catch (error) {
@@ -1390,9 +1398,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Gamification endpoints
-  app.get('/api/profile', isAuthenticated, async (req: any, res) => {
+  app.get('/api/profile', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const profile = await storage.getUserProfile(userId);
       
       if (!profile) {
@@ -1413,9 +1421,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/achievements', isAuthenticated, async (req: any, res) => {
+  app.get('/api/achievements', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const achievements = await storage.getUserAchievements(userId);
       res.json(achievements);
     } catch (error) {
@@ -1506,7 +1514,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Diagnostic quiz endpoints
-  app.get('/api/diagnostic/questions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/diagnostic/questions', async (req: any, res) => {
     try {
       const { subject } = req.query;
       console.log("Fetching questions for subject:", subject);
@@ -1521,7 +1529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/diagnostic/submit', isAuthenticated, async (req: any, res) => {
+  app.post('/api/diagnostic/submit', async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { subject, answers } = req.body;
@@ -1587,9 +1595,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Study buddy endpoints
-  app.get('/api/study-buddy/chats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/study-buddy/chats', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = 'demo-user-123';
       const chats = await storage.getStudyBuddyChats(userId, 20);
       res.json(chats.reverse());
     } catch (error) {

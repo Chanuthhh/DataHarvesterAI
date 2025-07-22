@@ -155,8 +155,8 @@ export default function Landing() {
           <p className="text-slate-600 mb-8 max-w-2xl mx-auto">
             Join thousands of learners who have unlocked their potential with our adaptive learning platform and AI-powered recommendations.
           </p>
-          <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-            Begin Your Learning Adventure
+          <Button onClick={() => window.location.href = '/dashboard'} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
+            Begin Your Learning Adventure (Demo)
           </Button>
         </div>
       </main>
