@@ -13,8 +13,8 @@ export default function Sidebar() {
   };
 
   const navigationItems = [
-    { icon: BarChart3, label: "Dashboard", path: "/", badge: null },
-    { icon: BookOpen, label: "My Courses", path: "/courses", badge: "2" },
+    { icon: BarChart3, label: "Dashboard", path: "/dashboard", badge: null },
+    { icon: BookOpen, label: "My Courses", path: "/courses", badge: "6" },
     { icon: Target, label: "Learning Paths", path: "/learning-paths", badge: null },
     { icon: GraduationCap, label: "Skill Assessment", path: "/skill-assessment", badge: null },
     { icon: Bot, label: "AI Tutor", path: "/ai-tutor", badge: "•" },
@@ -42,24 +42,26 @@ export default function Sidebar() {
       <nav className="flex-1 p-4 space-y-2">
         {navigationItems.map((item) => {
           const Icon = item.icon;
-          const isActive = location === item.path;
+          const isActive = location === item.path || (item.path === "/dashboard" && location === "/");
           return (
             <Link key={item.label} href={item.path}>
               <div
                 className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-blue-600 text-white shadow-md"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className={`h-5 w-5 ${isActive ? "text-white" : ""}`} />
                 <span className="font-medium">{item.label}</span>
                 {item.badge && (
                   <span className="ml-auto">
                     {item.badge === "•" ? (
-                      <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                      <span className={`w-2 h-2 rounded-full ${isActive ? "bg-white" : "bg-green-500"}`}></span>
                     ) : (
-                      <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                      <span className={`text-xs px-2 py-1 rounded-full ${
+                        isActive ? "bg-white text-blue-600" : "bg-green-500 text-white"
+                      }`}>
                         {item.badge}
                       </span>
                     )}
