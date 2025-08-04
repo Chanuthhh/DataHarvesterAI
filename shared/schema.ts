@@ -121,6 +121,8 @@ export const achievements = pgTable("achievements", {
   unlockedAt: timestamp("unlocked_at").defaultNow(),
 });
 
+
+
 export const studyGroups = pgTable("study_groups", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -349,6 +351,8 @@ export const insertLearnerProfileSchema = createInsertSchema(learnerProfiles).om
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type Course = typeof courses.$inferSelect;
 export type InsertLearningPath = z.infer<typeof insertLearningPathSchema>;

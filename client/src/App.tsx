@@ -23,12 +23,12 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/signin" component={SignIn} />
+      <Route path="/diagnostic" component={DiagnosticQuiz} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/courses" component={Courses} />
       <Route path="/learning-paths" component={LearningPaths} />
       <Route path="/skill-assessment" component={SkillAssessment} />
       <Route path="/ai-tutor" component={AITutor} />
-      <Route path="/diagnostic" component={DiagnosticQuiz} />
       <Route path="/progress" component={ProgressPage} />
       <Route path="/study-groups" component={StudyGroups} />
       <Route component={NotFound} />

@@ -73,6 +73,11 @@ export interface IStorage {
   
   // Chat operations
   getChatMessages(userId: string, limit?: number): Promise<ChatMessage[]>;
+  
+  // Diagnostic quiz operations
+  getDiagnosticQuiz(userId: string): Promise<DiagnosticQuiz | undefined>;
+  createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz>;
+  hasDiagnosticQuiz(userId: string): Promise<boolean>;
   createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
   
   // Activity operations
@@ -268,6 +273,34 @@ export class DatabaseStorage implements IStorage {
       .values(message)
       .returning();
     return newMessage;
+  }
+  
+  // Diagnostic quiz operations
+  async getDiagnosticQuiz(userId: string): Promise<DiagnosticQuiz | undefined> {
+    const [quiz] = await db
+      .select()
+      .from(diagnosticQuizzes)
+      .where(eq(diagnosticQuizzes.userId, userId))
+      .orderBy(desc(diagnosticQuizzes.completedAt))
+      .limit(1);
+    return quiz;
+  }
+  
+  async createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz> {
+    const [newQuiz] = await db
+      .insert(diagnosticQuizzes)
+      .values(quiz)
+      .returning();
+    return newQuiz;
+  }
+  
+  async hasDiagnosticQuiz(userId: string): Promise<boolean> {
+    const result = await db
+      .select()
+      .from(diagnosticQuizzes)
+      .where(eq(diagnosticQuizzes.userId, userId))
+      .limit(1);
+    return result.length > 0;
   }
   
   // Activity operations

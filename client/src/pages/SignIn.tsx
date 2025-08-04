@@ -31,8 +31,8 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
-      // For now, redirect to demo mode until email auth is implemented
-      window.location.href = "/dashboard";
+      // For now, redirect to diagnostic quiz first
+      window.location.href = "/diagnostic";
     } catch (error) {
       toast({
         title: "Error",
@@ -45,8 +45,8 @@ export default function SignIn() {
   };
 
   const handleDemoMode = () => {
-    // Navigate to dashboard in demo mode
-    window.location.href = "/";
+    // Navigate to diagnostic quiz first
+    window.location.href = "/diagnostic";
   };
 
   return (

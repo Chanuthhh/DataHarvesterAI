@@ -491,9 +491,9 @@ export default function DiagnosticQuiz() {
                   </Button>
                   <Button 
                     className="bg-blue-600 hover:bg-blue-700"
-                    onClick={() => window.location.href = "/"}
+                    onClick={() => window.location.href = "/dashboard"}
                   >
-                    Start Learning
+                    Continue to Dashboard
                   </Button>
                 </div>
               </div>

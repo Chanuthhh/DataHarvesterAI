@@ -1530,6 +1530,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Diagnostic quiz endpoints
+  app.get('/api/diagnostic-quiz/questions/:subject', async (req, res) => {
+    try {
+      const { subject } = req.params;
+      const questions = getQuestionsBySubject(subject);
+      
+      if (questions.length === 0) {
+        return res.status(400).json({ message: "Invalid subject" });
+      }
+      
+      // Remove correct answers from response for security
+      const questionsWithoutAnswers = questions.map(q => ({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        skillArea: q.skillArea,
+        difficulty: q.difficulty
+      }));
+      
+      res.json(questionsWithoutAnswers);
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
+      res.status(500).json({ message: "Failed to fetch quiz questions" });
+    }
+  });
+
+  app.post('/api/diagnostic-quiz/submit', async (req, res) => {
+    try {
+      const { subject, answers } = req.body;
+      const userId = 'demo-user-123'; // In demo mode, always use demo user
+      
+      if (!subject || !answers || !Array.isArray(answers)) {
+        return res.status(400).json({ message: "Subject and answers are required" });
+      }
+      
+      const questions = getQuestionsBySubject(subject);
+      
+      if (questions.length === 0) {
+        return res.status(400).json({ message: "Invalid subject" });
+      }
+      
+      const analysis = await analyzeQuizResults(subject, questions, answers);
+      
+      // Save quiz result to database
+      const quizData = {
+        userId,
+        subject,
+        totalQuestions: questions.length,
+        correctAnswers: analysis.correctAnswers,
+        overallScore: analysis.overallScore,
+        skillLevels: analysis.skillLevels,
+        weakAreas: analysis.weakAreas,
+        strongAreas: analysis.strongAreas,
+        difficulty: analysis.aiRecommendations.difficulty.toLowerCase(),
+        recommendedPath: analysis.aiRecommendations.estimatedLearningPath,
+      };
+      
+      await storage.createDiagnosticQuiz(quizData);
+      
+      const result = {
+        subject,
+        totalQuestions: questions.length,
+        ...analysis
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error submitting quiz:", error);
+      res.status(500).json({ message: "Failed to submit quiz" });
+    }
+  });
+
+  app.get('/api/diagnostic-quiz/status', async (req, res) => {
+    try {
+      const userId = 'demo-user-123'; // In demo mode, always use demo user
+      const hasQuiz = await storage.hasDiagnosticQuiz(userId);
+      const quiz = await storage.getDiagnosticQuiz(userId);
+      
+      res.json({ 
+        hasCompletedQuiz: hasQuiz,
+        quiz: quiz || null
+      });
+    } catch (error) {
+      console.error("Error checking quiz status:", error);
+      res.status(500).json({ message: "Failed to check quiz status" });
+    }
+  });
+
   // Study groups endpoints
   app.get('/api/study-groups', async (req: any, res) => {
     try {

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import StatsOverview from "@/components/StatsOverview";
@@ -18,9 +19,20 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
 
-  // No authentication redirect needed in demo mode
+  // Check if user has completed diagnostic quiz and redirect if not
+  const { data: quizStatus, isLoading: quizLoading } = useQuery({
+    queryKey: ['/api/diagnostic-quiz/status'],
+    retry: false,
+  });
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!quizLoading && quizStatus && !quizStatus.hasCompletedQuiz) {
+      // Redirect to diagnostic quiz if not completed
+      window.location.href = "/diagnostic";
+    }
+  }, [quizStatus, quizLoading]);
+
+  if (isLoading || quizLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
@@ -29,6 +41,11 @@ export default function Dashboard() {
         </div>
       </div>
     );
+  }
+
+  // Don't render dashboard if quiz not completed (will redirect)
+  if (!quizStatus?.hasCompletedQuiz) {
+    return null;
   }
 
   return (
