@@ -19,21 +19,7 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Check if user has completed diagnostic quiz and redirect if not
-  const { data: quizStatus, isLoading: quizLoading } = useQuery({
-    queryKey: ['/api/diagnostic-quiz/status'],
-    enabled: false, // Disable automatic quiz status checking for now
-    retry: false,
-  });
-
-  useEffect(() => {
-    if (!quizLoading && quizStatus && !quizStatus.hasCompletedQuiz) {
-      // Redirect to diagnostic quiz if not completed
-      window.location.href = "/diagnostic";
-    }
-  }, [quizStatus, quizLoading]);
-
-  if (isLoading || quizLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
@@ -42,11 +28,6 @@ export default function Dashboard() {
         </div>
       </div>
     );
-  }
-
-  // Don't render dashboard if quiz not completed (will redirect)
-  if (!quizStatus?.hasCompletedQuiz) {
-    return null;
   }
 
   return (
