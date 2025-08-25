@@ -38,21 +38,16 @@ export default function Dashboard() {
         <Header />
         
         <main className="flex-1 overflow-auto p-6">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">Welcome to AdaptiveLearn</h1>
+            <p className="text-slate-600">Your personalized learning dashboard</p>
+          </div>
+          
           <StatsOverview />
           
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Main Content Area */}
-            <div className="lg:col-span-2 space-y-6">
-              <CoursesPanel />
-              <DataQualityPanel />
-            </div>
-
-            {/* Sidebar Content */}
-            <div className="space-y-6">
-              <UserProfileCard />
-              <AchievementBadges />
-              <StudyBuddy />
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            <CoursesPanel />
+            <UserProfileCard />
           </div>
         </main>
       </div>
