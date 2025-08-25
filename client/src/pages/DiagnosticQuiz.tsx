@@ -80,9 +80,9 @@ export default function DiagnosticQuiz() {
   ];
 
   const { data: questions = [], isLoading: questionsLoading } = useQuery<QuizQuestion[]>({
-    queryKey: ["/api/diagnostic/questions", selectedSubject],
+    queryKey: ["/api/diagnostic-quiz/questions", selectedSubject],
     queryFn: async () => {
-      const response = await apiRequest("GET", `/api/diagnostic/questions?subject=${selectedSubject}`);
+      const response = await apiRequest("GET", `/api/diagnostic-quiz/questions/${selectedSubject}`);
       return response.json();
     },
     enabled: !!selectedSubject && currentStep === 'quiz',
@@ -90,7 +90,7 @@ export default function DiagnosticQuiz() {
 
   const submitQuizMutation = useMutation({
     mutationFn: async (quizData: any) => {
-      const response = await apiRequest("POST", "/api/diagnostic/submit", quizData);
+      const response = await apiRequest("POST", "/api/diagnostic-quiz/submit", quizData);
       return response.json();
     },
     onSuccess: (result) => {

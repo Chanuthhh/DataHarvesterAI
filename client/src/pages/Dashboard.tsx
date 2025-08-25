@@ -22,6 +22,7 @@ export default function Dashboard() {
   // Check if user has completed diagnostic quiz and redirect if not
   const { data: quizStatus, isLoading: quizLoading } = useQuery({
     queryKey: ['/api/diagnostic-quiz/status'],
+    enabled: false, // Disable automatic quiz status checking for now
     retry: false,
   });
 
