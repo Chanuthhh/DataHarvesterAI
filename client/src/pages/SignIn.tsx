@@ -44,10 +44,6 @@ export default function SignIn() {
     }
   };
 
-  const handleDemoMode = () => {
-    // Navigate to diagnostic quiz first
-    window.location.href = "/diagnostic";
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
@@ -130,24 +126,6 @@ export default function SignIn() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* Demo Mode Button */}
-                <Button 
-                  onClick={handleDemoMode}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                  size="lg"
-                >
-                  <Brain className="h-4 w-4 mr-2" />
-                  Explore Demo
-                </Button>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">Or sign in with email</span>
-                  </div>
-                </div>
 
                 {/* Email/Password Form */}
                 <Form {...form}>
@@ -207,13 +185,7 @@ export default function SignIn() {
                 </Form>
 
                 <div className="text-center text-sm text-slate-600">
-                  Don't have an account?{" "}
-                  <button 
-                    onClick={handleDemoMode}
-                    className="text-blue-600 hover:underline font-medium"
-                  >
-                    Start with Demo
-                  </button>
+                  Don't have an account? Contact support for registration.
                 </div>
               </CardContent>
             </Card>
