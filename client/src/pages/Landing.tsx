@@ -7,9 +7,6 @@ export default function Landing() {
     window.location.href = "/signin";
   };
   
-  const handleDemo = () => {
-    window.location.href = "/dashboard";
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100">
@@ -26,9 +23,6 @@ export default function Landing() {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <Button onClick={handleDemo} variant="outline">
-              Try Demo
-            </Button>
             <Button onClick={handleSignIn} className="bg-blue-600 hover:bg-blue-700">
               Sign In
             </Button>
@@ -49,9 +43,6 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
             <Button onClick={handleSignIn} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
               Get Started
-            </Button>
-            <Button onClick={handleDemo} size="lg" variant="outline" className="text-lg px-8 py-3">
-              Try Demo
             </Button>
           </div>
         </div>
@@ -169,8 +160,8 @@ export default function Landing() {
           <p className="text-slate-600 mb-8 max-w-2xl mx-auto">
             Join thousands of learners who have unlocked their potential with our adaptive learning platform and AI-powered recommendations.
           </p>
-          <Button onClick={() => window.location.href = '/dashboard'} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
-            Begin Your Learning Adventure (Demo)
+          <Button onClick={handleSignIn} size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
+            Begin Your Learning Adventure
           </Button>
         </div>
       </main>
