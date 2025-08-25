@@ -953,6 +953,80 @@ function generateLearningPath(subject: string, score: number, weakAreas: string[
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Public diagnostic quiz endpoints (must be before auth setup)
+  app.get('/api/diagnostic-quiz/questions/:subject', async (req, res) => {
+    try {
+      const { subject } = req.params;
+      console.log("Fetching questions for subject:", subject);
+      const questions = createSampleQuestions(subject);
+      
+      if (questions.length === 0) {
+        return res.status(400).json({ message: "Invalid subject" });
+      }
+      
+      // Remove correct answers from response for security
+      const questionsWithoutAnswers = questions.map(q => ({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        skillArea: q.skillArea,
+        difficulty: q.difficulty
+      }));
+      
+      console.log("Sample questions created:", questionsWithoutAnswers.length);
+      res.json(questionsWithoutAnswers);
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
+      res.status(500).json({ message: "Failed to fetch quiz questions" });
+    }
+  });
+
+  app.post('/api/diagnostic-quiz/submit', async (req, res) => {
+    try {
+      const { subject, answers } = req.body;
+      const userId = 'demo-user-123'; // In demo mode, always use demo user
+      
+      if (!subject || !answers || !Array.isArray(answers)) {
+        return res.status(400).json({ message: "Subject and answers are required" });
+      }
+      
+      const questions = createSampleQuestions(subject);
+      
+      if (questions.length === 0) {
+        return res.status(400).json({ message: "Invalid subject" });
+      }
+      
+      const analysis = await analyzeQuizResults(subject, questions, answers);
+      
+      // Save quiz result to database (simplified for demo)
+      const quizResult = {
+        subject,
+        totalQuestions: questions.length,
+        correctAnswers: analysis.correctAnswers,
+        overallScore: analysis.overallScore,
+        skillLevels: analysis.skillLevels,
+        weakAreas: analysis.weakAreas,
+        strongAreas: analysis.strongAreas,
+        aiRecommendations: analysis.aiRecommendations
+      };
+
+      res.json(quizResult);
+    } catch (error) {
+      console.error("Error submitting quiz:", error);
+      res.status(500).json({ message: "Failed to submit quiz" });
+    }
+  });
+
+  app.get('/api/diagnostic-quiz/status', async (req, res) => {
+    try {
+      // For demo purposes, always return completed status
+      res.json({ hasCompletedQuiz: true });
+    } catch (error) {
+      console.error("Error checking quiz status:", error);
+      res.status(500).json({ message: "Failed to check quiz status" });
+    }
+  });
+
   // Auth middleware
   await setupAuth(app);
 
@@ -1534,7 +1608,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/diagnostic-quiz/questions/:subject', async (req, res) => {
     try {
       const { subject } = req.params;
-      const questions = getQuestionsBySubject(subject);
+      const questions = createSampleQuestions(subject);
       
       if (questions.length === 0) {
         return res.status(400).json({ message: "Invalid subject" });
@@ -1565,7 +1639,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Subject and answers are required" });
       }
       
-      const questions = getQuestionsBySubject(subject);
+      const questions = createSampleQuestions(subject);
       
       if (questions.length === 0) {
         return res.status(400).json({ message: "Invalid subject" });

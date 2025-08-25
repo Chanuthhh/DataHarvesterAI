@@ -95,24 +95,32 @@ export default function LearningPaths() {
 
   if (isLoading) {
     return (
-      <div className="p-6">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900">Learning Paths</h1>
-          <p className="text-slate-600">Structured learning journeys</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardHeader>
-                <div className="h-6 bg-slate-200 rounded w-3/4"></div>
-                <div className="h-4 bg-slate-200 rounded w-1/2"></div>
-              </CardHeader>
-              <CardContent>
-                <div className="h-20 bg-slate-200 rounded mb-4"></div>
-                <div className="h-8 bg-slate-200 rounded"></div>
-              </CardContent>
-            </Card>
-          ))}
+      <div className="min-h-screen bg-slate-50">
+        <div className="flex">
+          <Sidebar />
+          <div className="flex-1">
+            <Header />
+            <main className="flex-1 overflow-auto p-6">
+              <div className="mb-6">
+                <h1 className="text-3xl font-bold text-slate-900">Learning Paths</h1>
+                <p className="text-slate-600">Structured learning journeys</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {[...Array(4)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <CardHeader>
+                      <div className="h-6 bg-slate-200 rounded w-3/4"></div>
+                      <div className="h-4 bg-slate-200 rounded w-1/2"></div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-20 bg-slate-200 rounded mb-4"></div>
+                      <div className="h-8 bg-slate-200 rounded"></div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </main>
+          </div>
         </div>
       </div>
     );
