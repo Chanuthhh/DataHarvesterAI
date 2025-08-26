@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BookOpen, Clock, Star, Users, Plus } from "lucide-react";
+import { BookOpen, Clock, Star, Users, Plus, ExternalLink } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +27,65 @@ const createCourseSchema = z.object({
   estimatedDuration: z.string().min(1, "Duration is required"),
   skills: z.string().min(1, "At least one skill is required"),
 });
+
+// Function to get appropriate learning website based on course topic
+const getLearningUrl = (course: any): string => {
+  const title = course.title.toLowerCase();
+  const category = course.category.toLowerCase();
+  
+  // Python courses
+  if (title.includes('python')) {
+    return 'https://www.codecademy.com/learn/learn-python-3';
+  }
+  
+  // Java courses
+  if (title.includes('java')) {
+    return 'https://www.codecademy.com/learn/learn-java';
+  }
+  
+  // AI and Machine Learning courses
+  if (category.includes('artificial intelligence') || title.includes('ai') || title.includes('machine learning')) {
+    return 'https://www.coursera.org/learn/machine-learning';
+  }
+  
+  // Cloud Computing (AWS)
+  if (title.includes('aws') || title.includes('cloud computing')) {
+    return 'https://aws.amazon.com/training/';
+  }
+  
+  // Cybersecurity courses
+  if (category.includes('cybersecurity') || title.includes('security')) {
+    return 'https://www.cybrary.it/';
+  }
+  
+  // Database and SQL courses
+  if (title.includes('database') || title.includes('sql')) {
+    return 'https://www.w3schools.com/sql/';
+  }
+  
+  // Web Development courses
+  if (category.includes('web development') || title.includes('web')) {
+    return 'https://www.freecodecamp.org/learn/responsive-web-design/';
+  }
+  
+  // Mobile Development courses
+  if (category.includes('mobile development') || title.includes('mobile')) {
+    return 'https://developer.android.com/courses';
+  }
+  
+  // DevOps courses
+  if (category.includes('devops')) {
+    return 'https://www.udemy.com/topic/devops/';
+  }
+  
+  // Data Science courses
+  if (category.includes('data science') || title.includes('data')) {
+    return 'https://www.kaggle.com/learn';
+  }
+  
+  // General programming fallback
+  return 'https://www.codecademy.com/catalog';
+};
 
 export default function Courses() {
   const { user } = useAuth();
@@ -285,7 +344,7 @@ export default function Courses() {
               </Dialog>
             </div>
 
-            {courses && courses.length > 0 ? (
+            {courses && Array.isArray(courses) && courses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {courses.map((course: any) => (
             <Card key={course.id} className="hover:shadow-lg transition-shadow border-slate-200">
@@ -344,13 +403,18 @@ export default function Courses() {
                     className="w-full" 
                     variant={course.completionRate > 0 ? "default" : "outline"}
                     onClick={() => {
+                      const learningUrl = getLearningUrl(course);
+                      window.open(learningUrl, '_blank', 'noopener,noreferrer');
                       toast({
-                        title: "Course Started",
-                        description: `Starting ${course.title}. You earned 5 XP!`,
+                        title: course.completionRate > 0 ? "Continuing Course" : "Course Started",
+                        description: `Opening ${course.title} learning materials. You earned 5 XP!`,
                       });
                     }}
                   >
-                    {course.completionRate > 0 ? "Continue Learning" : "Start Course"}
+                    <span className="mr-2">
+                      {course.completionRate > 0 ? "Continue Learning" : "Start Course"}
+                    </span>
+                    <ExternalLink className="h-4 w-4" />
                   </Button>
                 </div>
               </CardContent>
