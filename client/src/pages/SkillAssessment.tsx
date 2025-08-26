@@ -127,14 +127,57 @@ export default function SkillAssessment() {
       const response = await apiRequest("POST", "/api/diagnostic-quiz/submit", quizData);
       return response.json();
     },
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       setQuizResult(result);
       setQuizStep('results');
+      
+      // Update the specific skill assessment based on quiz performance
+      try {
+        // Find the assessment that matches the quiz subject
+        const currentAssessments = Array.isArray(assessments) ? assessments : [];
+        const relatedAssessment = currentAssessments.find((assessment: any) => {
+          const categoryMap: Record<string, string> = {
+            'Programming': 'programming',
+            'Data Science': 'data_science',
+            'Web Development': 'programming',
+            'Mobile Development': 'programming',
+            'DevOps': 'cloud_computing',
+            'Cybersecurity': 'cybersecurity',
+            'Technical': 'programming'
+          };
+          return categoryMap[assessment.category] === selectedQuizSubject;
+        });
+
+        if (relatedAssessment) {
+          // Calculate new skill level based on quiz score
+          let newLevel = relatedAssessment.currentLevel;
+          const score = result.overallScore;
+          
+          if (score >= 85) {
+            newLevel = "Advanced";
+          } else if (score >= 70) {
+            newLevel = "Intermediate";
+          } else {
+            newLevel = "Beginner";
+          }
+
+          // Update the skill assessment with new level
+          await apiRequest("PATCH", `/api/skill-assessments/${relatedAssessment.id}`, {
+            currentLevel: newLevel,
+            score: score,
+            lastAssessed: new Date().toISOString(),
+            gapAnalysis: `Updated based on quiz performance. Score: ${score}%. Areas to focus: ${result.weakAreas.join(', ')}`
+          });
+        }
+      } catch (error) {
+        console.error("Error updating skill assessment:", error);
+      }
+
       queryClient.invalidateQueries({ queryKey: ["/api/skill-assessments"] });
       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
       toast({
         title: "Assessment Complete!",
-        description: `Quiz completed! Your ${selectedQuizSubject} skill level has been updated.`,
+        description: `Quiz completed! Your ${selectedQuizSubject} skill level has been updated based on your ${result.overallScore}% score.`,
       });
     },
     onError: (error) => {
@@ -371,7 +414,7 @@ export default function SkillAssessment() {
               </Dialog>
             </div>
 
-      {assessments && assessments.length > 0 ? (
+      {Array.isArray(assessments) && assessments.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {assessments.map((assessment: any) => (
             <Card key={assessment.id} className="hover:shadow-lg transition-shadow border-slate-200">

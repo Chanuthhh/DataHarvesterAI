@@ -1265,6 +1265,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/skill-assessments/:id', async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = 'demo-user-123';
+      
+      // Convert string levels to numbers if provided
+      const levelMapping = {
+        'Beginner': 3,
+        'Intermediate': 6,
+        'Advanced': 9
+      };
+      
+      const updateData = { ...req.body };
+      
+      // Convert currentLevel if it's a string
+      if (updateData.currentLevel && typeof updateData.currentLevel === 'string') {
+        updateData.currentLevel = levelMapping[updateData.currentLevel as keyof typeof levelMapping];
+      }
+      
+      // Convert targetLevel if it's a string
+      if (updateData.targetLevel && typeof updateData.targetLevel === 'string') {
+        updateData.targetLevel = levelMapping[updateData.targetLevel as keyof typeof levelMapping];
+      }
+      
+      const updatedAssessment = await storage.updateSkillAssessment(parseInt(id), updateData);
+      
+      // Award XP for quiz completion
+      await storage.updateUserXP(userId, 15);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: 'quiz_completed',
+        description: `Completed quiz for ${updatedAssessment.skillName} - Score: ${updateData.score || 'N/A'}%`,
+        metadata: { assessmentId: updatedAssessment.id, score: updateData.score },
+      });
+      
+      // Check for new achievements
+      await storage.checkAndAwardAchievements(userId);
+      
+      res.json(updatedAssessment);
+    } catch (error) {
+      console.error("Error updating skill assessment:", error);
+      res.status(500).json({ message: "Failed to update skill assessment" });
+    }
+  });
+
   // Initialize sample data endpoint
   app.post('/api/initialize-sample-data', async (req: any, res) => {
     try {
