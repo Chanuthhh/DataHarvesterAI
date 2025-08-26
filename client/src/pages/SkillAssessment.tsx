@@ -9,7 +9,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { GraduationCap, Target, TrendingUp, Award, Plus } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { GraduationCap, Target, TrendingUp, Award, Plus, Brain, CheckCircle, XCircle, ArrowRight, ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -27,13 +29,54 @@ const createAssessmentSchema = z.object({
   notes: z.string().optional(),
 });
 
+interface QuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  skillArea: string;
+  difficulty: string;
+  explanation: string;
+}
+
+interface QuizResult {
+  subject: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  overallScore: number;
+  skillLevels: Record<string, number>;
+  weakAreas: string[];
+  strongAreas: string[];
+  aiRecommendations: {
+    suggestedCourses: string[];
+    focusAreas: string[];
+    difficulty: string;
+    estimatedLearningPath: string;
+  };
+}
+
 export default function SkillAssessment() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isQuizDialogOpen, setIsQuizDialogOpen] = useState(false);
+  const [selectedQuizSubject, setSelectedQuizSubject] = useState<string>('');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [quizStep, setQuizStep] = useState<'subject' | 'quiz' | 'results'>('subject');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   const { data: assessments, isLoading } = useQuery({
     queryKey: ["/api/skill-assessments"],
+  });
+
+  const { data: questions = [], isLoading: questionsLoading } = useQuery<QuizQuestion[]>({
+    queryKey: ["/api/diagnostic-quiz/questions", selectedQuizSubject],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/diagnostic-quiz/questions/${selectedQuizSubject}`);
+      return response.json();
+    },
+    enabled: !!selectedQuizSubject && quizStep === 'quiz',
   });
 
   const form = useForm<z.infer<typeof createAssessmentSchema>>({
@@ -79,8 +122,75 @@ export default function SkillAssessment() {
     },
   });
 
+  const submitQuizMutation = useMutation({
+    mutationFn: async (quizData: any) => {
+      const response = await apiRequest("POST", "/api/diagnostic-quiz/submit", quizData);
+      return response.json();
+    },
+    onSuccess: (result) => {
+      setQuizResult(result);
+      setQuizStep('results');
+      queryClient.invalidateQueries({ queryKey: ["/api/skill-assessments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      toast({
+        title: "Assessment Complete!",
+        description: `Quiz completed! Your ${selectedQuizSubject} skill level has been updated.`,
+      });
+    },
+    onError: (error) => {
+      console.error("Quiz submission error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to submit quiz. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: z.infer<typeof createAssessmentSchema>) => {
     createAssessmentMutation.mutate(data);
+  };
+
+  const handleStartQuiz = (subject: string) => {
+    setSelectedQuizSubject(subject);
+    setQuizStep('quiz');
+    setCurrentQuestionIndex(0);
+    setAnswers({});
+    setQuizResult(null);
+    setIsQuizDialogOpen(true);
+  };
+
+  const handleAnswerSelect = (questionId: number, answerIndex: number) => {
+    setAnswers(prev => ({ ...prev, [questionId]: answerIndex }));
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const handleSubmitQuiz = () => {
+    const answersArray = questions.map((q: QuizQuestion) => answers[q.id] ?? -1);
+    submitQuizMutation.mutate({
+      subject: selectedQuizSubject,
+      answers: answersArray,
+    });
+  };
+
+  const resetQuiz = () => {
+    setIsQuizDialogOpen(false);
+    setQuizStep('subject');
+    setSelectedQuizSubject('');
+    setCurrentQuestionIndex(0);
+    setAnswers({});
+    setQuizResult(null);
   };
 
   if (isLoading) {
@@ -322,10 +432,18 @@ export default function SkillAssessment() {
                       className="flex-1" 
                       variant="outline"
                       onClick={() => {
-                        toast({
-                          title: "Assessment Started",
-                          description: `Retaking ${assessment.skillName} assessment. You earned 5 XP!`,
-                        });
+                        // Map skill categories to quiz subjects
+                        const categoryMap: Record<string, string> = {
+                          'Programming': 'programming',
+                          'Data Science': 'data_science',
+                          'Web Development': 'programming',
+                          'Mobile Development': 'programming',
+                          'DevOps': 'cloud_computing',
+                          'Cybersecurity': 'cybersecurity',
+                          'Technical': 'programming'
+                        };
+                        const subject = categoryMap[assessment.category] || 'programming';
+                        handleStartQuiz(subject);
                       }}
                     >
                       <GraduationCap className="h-4 w-4 mr-2" />
@@ -354,6 +472,184 @@ export default function SkillAssessment() {
           </Button>
         </div>
       )}
+
+      {/* Quiz Dialog */}
+      <Dialog open={isQuizDialogOpen} onOpenChange={setIsQuizDialogOpen}>
+        <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Brain className="h-5 w-5 text-blue-600" />
+              <span>Skill Assessment Quiz</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          {quizStep === 'subject' && (
+            <div className="space-y-4">
+              <p className="text-slate-600">Select a subject area for your assessment:</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  { id: 'programming', name: 'Programming & Development', icon: '💻' },
+                  { id: 'data_science', name: 'Data Science & AI', icon: '🤖' },
+                  { id: 'cybersecurity', name: 'Cybersecurity', icon: '🔒' },
+                  { id: 'cloud_computing', name: 'Cloud Computing', icon: '☁️' }
+                ].map((subject) => (
+                  <Button
+                    key={subject.id}
+                    variant="outline"
+                    className="h-16 text-left"
+                    onClick={() => {
+                      setSelectedQuizSubject(subject.id);
+                      setQuizStep('quiz');
+                    }}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <span className="text-2xl">{subject.icon}</span>
+                      <span className="font-medium">{subject.name}</span>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {quizStep === 'quiz' && (
+            <div className="space-y-6">
+              {questionsLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-b-2 border-blue-600 rounded-full mx-auto"></div>
+                  <p className="mt-4 text-slate-600">Loading questions...</p>
+                </div>
+              ) : questions.length > 0 ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary">
+                      Question {currentQuestionIndex + 1} of {questions.length}
+                    </Badge>
+                    <Progress value={((currentQuestionIndex + 1) / questions.length) * 100} className="w-32" />
+                  </div>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">
+                        {questions[currentQuestionIndex]?.question}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <RadioGroup
+                        value={answers[questions[currentQuestionIndex]?.id]?.toString()}
+                        onValueChange={(value) => 
+                          handleAnswerSelect(questions[currentQuestionIndex]?.id, parseInt(value))
+                        }
+                      >
+                        {questions[currentQuestionIndex]?.options.map((option: string, index: number) => (
+                          <div key={index} className="flex items-center space-x-2">
+                            <RadioGroupItem value={index.toString()} id={`option-${index}`} />
+                            <Label htmlFor={`option-${index}`} className="flex-1 cursor-pointer">
+                              {option}
+                            </Label>
+                          </div>
+                        ))}
+                      </RadioGroup>
+                    </CardContent>
+                  </Card>
+
+                  <div className="flex justify-between">
+                    <Button
+                      variant="outline"
+                      onClick={handlePreviousQuestion}
+                      disabled={currentQuestionIndex === 0}
+                    >
+                      <ArrowLeft className="h-4 w-4 mr-2" />
+                      Previous
+                    </Button>
+
+                    {currentQuestionIndex === questions.length - 1 ? (
+                      <Button
+                        onClick={handleSubmitQuiz}
+                        disabled={submitQuizMutation.isPending}
+                        className="bg-blue-600 hover:bg-blue-700"
+                      >
+                        {submitQuizMutation.isPending ? "Submitting..." : "Submit Quiz"}
+                        <CheckCircle className="h-4 w-4 ml-2" />
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleNextQuestion}
+                        disabled={answers[questions[currentQuestionIndex]?.id] === undefined}
+                      >
+                        Next
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-8">
+                  <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+                  <p className="text-slate-600">No questions available for this subject.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {quizStep === 'results' && quizResult && (
+            <div className="space-y-6">
+              <div className="text-center">
+                <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-slate-900 mb-2">Assessment Complete!</h3>
+                <p className="text-slate-600">Your skill level has been updated based on your performance.</p>
+              </div>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                      <div className="text-2xl font-bold text-blue-600">{quizResult.overallScore}%</div>
+                      <div className="text-sm text-slate-600">Overall Score</div>
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-green-600">{quizResult.correctAnswers}</div>
+                      <div className="text-sm text-slate-600">Correct Answers</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {quizResult.strongAreas.length > 0 && (
+                <div>
+                  <h4 className="font-semibold text-slate-900 mb-2">Strong Areas:</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {quizResult.strongAreas.map((area, index) => (
+                      <Badge key={index} variant="default" className="bg-green-100 text-green-800">
+                        {area}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {quizResult.weakAreas.length > 0 && (
+                <div>
+                  <h4 className="font-semibold text-slate-900 mb-2">Areas for Improvement:</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {quizResult.weakAreas.map((area, index) => (
+                      <Badge key={index} variant="secondary" className="bg-yellow-100 text-yellow-800">
+                        {area}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={resetQuiz}>
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
         </main>
       </div>
     </div>
