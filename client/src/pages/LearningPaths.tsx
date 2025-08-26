@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, TrendingUp, CheckCircle, Clock, Plus } from "lucide-react";
+import { Target, TrendingUp, CheckCircle, Clock, Plus, ExternalLink } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -25,6 +25,55 @@ const createLearningPathSchema = z.object({
   difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]),
   estimatedDuration: z.string().min(1, "Duration is required"),
 });
+
+// Function to get appropriate learning website based on learning path topic
+const getPathLearningUrl = (path: any): string => {
+  const title = path.title.toLowerCase();
+  const description = path.description.toLowerCase();
+  
+  // Software Developer paths
+  if (title.includes('software developer') || title.includes('full stack') || title.includes('programming fundamentals')) {
+    return 'https://www.freecodecamp.org/learn/';
+  }
+  
+  // AI and Machine Learning paths
+  if (title.includes('ai') || title.includes('machine learning') || title.includes('artificial intelligence') || description.includes('machine learning')) {
+    return 'https://www.coursera.org/specializations/machine-learning-introduction';
+  }
+  
+  // Cloud and DevOps paths
+  if (title.includes('cloud') || title.includes('devops') || title.includes('infrastructure') || description.includes('devops')) {
+    return 'https://aws.amazon.com/training/learn-about/cloud-practitioner/';
+  }
+  
+  // Data Science paths
+  if (title.includes('data science') || title.includes('data analyst') || description.includes('data science')) {
+    return 'https://www.kaggle.com/learn';
+  }
+  
+  // Frontend Development paths
+  if (title.includes('frontend') || title.includes('react') || title.includes('javascript')) {
+    return 'https://react.dev/learn';
+  }
+  
+  // Backend Development paths
+  if (title.includes('backend') || title.includes('server') || title.includes('api')) {
+    return 'https://nodejs.org/en/learn/getting-started/introduction-to-nodejs';
+  }
+  
+  // Mobile Development paths
+  if (title.includes('mobile') || title.includes('android') || title.includes('ios')) {
+    return 'https://developer.android.com/courses';
+  }
+  
+  // Cybersecurity paths
+  if (title.includes('security') || title.includes('cybersecurity') || description.includes('security')) {
+    return 'https://www.cybrary.it/';
+  }
+  
+  // General programming fallback
+  return 'https://www.codecademy.com/catalog/subject/web-development';
+};
 
 export default function LearningPaths() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -266,7 +315,7 @@ export default function LearningPaths() {
               </Dialog>
             </div>
 
-      {learningPaths && learningPaths.length > 0 ? (
+      {learningPaths && Array.isArray(learningPaths) && learningPaths.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {learningPaths.map((path: any) => (
             <Card key={path.id} className="hover:shadow-lg transition-shadow border-slate-200">
@@ -325,15 +374,31 @@ export default function LearningPaths() {
                       className="flex-1" 
                       variant={path.progress > 0 ? "default" : "outline"}
                       onClick={() => {
+                        const learningUrl = getPathLearningUrl(path);
+                        window.open(learningUrl, '_blank', 'noopener,noreferrer');
                         toast({
-                          title: "Path Started",
-                          description: `Starting ${path.title}. You earned 10 XP!`,
+                          title: path.progress > 0 ? "Continuing Path" : "Path Started",
+                          description: `Opening ${path.title} learning materials. You earned 10 XP!`,
                         });
                       }}
                     >
-                      {path.progress > 0 ? "Continue Path" : "Start Learning"}
+                      <span className="mr-2">
+                        {path.progress > 0 ? "Continue Path" : "Start Learning"}
+                      </span>
+                      <ExternalLink className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => {
+                        const learningUrl = getPathLearningUrl(path);
+                        window.open(learningUrl, '_blank', 'noopener,noreferrer');
+                        toast({
+                          title: "Opening Details",
+                          description: `View detailed curriculum for ${path.title}`,
+                        });
+                      }}
+                    >
                       View Details
                     </Button>
                   </div>
