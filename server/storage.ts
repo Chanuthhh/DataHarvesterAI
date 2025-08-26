@@ -289,7 +289,7 @@ export class DatabaseStorage implements IStorage {
   async createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz> {
     const [newQuiz] = await db
       .insert(diagnosticQuizzes)
-      .values(quiz)
+      .values([quiz])
       .returning();
     return newQuiz;
   }
@@ -519,14 +519,6 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(diagnosticQuizzes.completedAt));
   }
 
-  async createDiagnosticQuiz(quiz: InsertDiagnosticQuiz): Promise<DiagnosticQuiz> {
-    const [newQuiz] = await db
-      .insert(diagnosticQuizzes)
-      .values(quiz)
-      .returning();
-    return newQuiz;
-  }
-
   async getQuizQuestions(subject: string, limit: number = 15): Promise<QuizQuestion[]> {
     return await db
       .select()
@@ -538,7 +530,7 @@ export class DatabaseStorage implements IStorage {
   async createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion> {
     const [newQuestion] = await db
       .insert(quizQuestions)
-      .values(question)
+      .values([question])
       .returning();
     return newQuestion;
   }

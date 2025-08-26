@@ -965,7 +965,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Remove correct answers from response for security
-      const questionsWithoutAnswers = questions.map(q => ({
+      const questionsWithoutAnswers = questions.map((q: any) => ({
         id: q.id,
         question: q.question,
         options: q.options,
@@ -1469,27 +1469,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const additionalLearningPaths = [
         {
           userId,
-          name: "Full-Stack Web Developer",
+          title: "Full-Stack Web Developer",
           description: "Complete learning path from frontend to backend development with modern frameworks",
-          difficulty: "Intermediate",
+          difficulty: "intermediate",
           estimatedWeeks: 16,
-          skills: ["HTML", "CSS", "JavaScript", "React", "Node.js", "Database", "API Development"]
+          targetSkills: ["HTML", "CSS", "JavaScript", "React", "Node.js", "Database", "API Development"]
         },
         {
           userId,
-          name: "Data Science Specialist",
+          title: "Data Science Specialist",
           description: "Comprehensive path covering statistics, machine learning, and data visualization",
-          difficulty: "Advanced",
+          difficulty: "advanced",
           estimatedWeeks: 20,
-          skills: ["Python", "Statistics", "Machine Learning", "Data Visualization", "SQL", "Deep Learning"]
+          targetSkills: ["Python", "Statistics", "Machine Learning", "Data Visualization", "SQL", "Deep Learning"]
         },
         {
           userId,
-          name: "Cloud Computing Expert",
+          title: "Cloud Computing Expert",
           description: "Master cloud platforms, DevOps, and modern infrastructure management",
-          difficulty: "Intermediate",
+          difficulty: "intermediate",
           estimatedWeeks: 14,
-          skills: ["AWS", "Docker", "Kubernetes", "CI/CD", "Infrastructure as Code", "Monitoring"]
+          targetSkills: ["AWS", "Docker", "Kubernetes", "CI/CD", "Infrastructure as Code", "Monitoring"]
         }
       ];
 
@@ -1615,7 +1615,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Remove correct answers from response for security
-      const questionsWithoutAnswers = questions.map(q => ({
+      const questionsWithoutAnswers = questions.map((q: any) => ({
         id: q.id,
         question: q.question,
         options: q.options,
@@ -1657,8 +1657,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         skillLevels: analysis.skillLevels,
         weakAreas: analysis.weakAreas,
         strongAreas: analysis.strongAreas,
-        difficulty: analysis.aiRecommendations.difficulty.toLowerCase(),
-        recommendedPath: analysis.aiRecommendations.estimatedLearningPath,
+        aiRecommendations: {
+          suggestedCourses: analysis.aiRecommendations.suggestedCourses || [],
+          focusAreas: analysis.weakAreas,
+          difficulty: analysis.aiRecommendations.difficulty.toLowerCase(),
+          estimatedLearningPath: analysis.aiRecommendations.estimatedLearningPath,
+        },
       };
       
       await storage.createDiagnosticQuiz(quizData);
