@@ -8,6 +8,7 @@ import DataQualityPanel from "@/components/DataQualityPanel";
 import UserProfileCard from "@/components/UserProfileCard";
 import AchievementBadges from "@/components/AchievementBadges";
 import StudyBuddy from "@/components/StudyBuddy";
+import FocusAreasPanel from "@/components/FocusAreasPanel";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -32,6 +33,7 @@ export default function Dashboard() {
             {/* Sidebar Content */}
             <div className="space-y-6">
               <UserProfileCard />
+              <FocusAreasPanel />
               <AchievementBadges />
               <StudyBuddy />
             </div>

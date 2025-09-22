@@ -1743,6 +1743,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/diagnostic-quiz/focus-areas', async (req, res) => {
+    try {
+      const userId = 'demo-user-123'; // In demo mode, always use demo user
+      const quiz = await storage.getDiagnosticQuiz(userId);
+      
+      if (!quiz) {
+        return res.json({ 
+          hasFocusAreas: false,
+          focusAreas: [],
+          recommendations: null
+        });
+      }
+      
+      res.json({
+        hasFocusAreas: true,
+        focusAreas: quiz.weakAreas || [],
+        strongAreas: quiz.strongAreas || [],
+        subject: quiz.subject,
+        overallScore: quiz.overallScore,
+        recommendations: quiz.aiRecommendations || null,
+        completedAt: quiz.completedAt
+      });
+    } catch (error) {
+      console.error("Error fetching focus areas:", error);
+      res.status(500).json({ message: "Failed to fetch focus areas" });
+    }
+  });
+
   // Study groups endpoints
   app.get('/api/study-groups', async (req: any, res) => {
     try {

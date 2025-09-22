@@ -98,6 +98,7 @@ export default function DiagnosticQuiz() {
       setCurrentStep('results');
       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/diagnostic-quiz/focus-areas"] });
       toast({
         title: "Diagnostic Complete!",
         description: "Your personalized learning recommendations are ready.",
