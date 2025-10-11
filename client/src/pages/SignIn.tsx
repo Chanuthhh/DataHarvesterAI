@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 const signInSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -19,6 +20,7 @@ const signInSchema = z.object({
 export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   
   const form = useForm<z.infer<typeof signInSchema>>({
     resolver: zodResolver(signInSchema),
@@ -31,8 +33,8 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
-      // For now, redirect to diagnostic quiz first
-      window.location.href = "/diagnostic";
+      // For demo mode, redirect to dashboard
+      setLocation("/dashboard");
     } catch (error) {
       toast({
         title: "Error",
