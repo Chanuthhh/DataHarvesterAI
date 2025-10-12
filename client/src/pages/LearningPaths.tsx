@@ -1,179 +1,133 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, TrendingUp, CheckCircle, Clock, Plus, ExternalLink } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { Progress } from "@/components/ui/progress";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { BookOpen, Target, Clock, CheckCircle, ChevronRight, Trophy, Star } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
-const createLearningPathSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  description: z.string().min(1, "Description is required"),
-  category: z.string().min(1, "Category is required"),
-  difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]),
-  estimatedDuration: z.string().min(1, "Duration is required"),
-});
+// Learning path topics with dynamically generated courses
+const learningTopics = [
+  {
+    id: "programming",
+    title: "Programming & Development",
+    description: "Master programming fundamentals and build real-world applications",
+    icon: "💻",
+    color: "bg-blue-500",
+    totalCourses: 8,
+    courses: [
+      { id: 1, title: "Introduction to Programming", duration: "4 weeks", difficulty: "Beginner", progress: 0, modules: 12 },
+      { id: 2, title: "Python for Beginners", duration: "6 weeks", difficulty: "Beginner", progress: 0, modules: 15 },
+      { id: 3, title: "JavaScript Essentials", duration: "5 weeks", difficulty: "Beginner", progress: 0, modules: 14 },
+      { id: 4, title: "Object-Oriented Programming", duration: "6 weeks", difficulty: "Intermediate", progress: 0, modules: 16 },
+      { id: 5, title: "Data Structures & Algorithms", duration: "8 weeks", difficulty: "Intermediate", progress: 0, modules: 20 },
+      { id: 6, title: "Advanced Python", duration: "7 weeks", difficulty: "Advanced", progress: 0, modules: 18 },
+      { id: 7, title: "Design Patterns", duration: "6 weeks", difficulty: "Advanced", progress: 0, modules: 15 },
+      { id: 8, title: "Software Architecture", duration: "8 weeks", difficulty: "Advanced", progress: 0, modules: 22 }
+    ]
+  },
+  {
+    id: "web-dev",
+    title: "Web Development",
+    description: "Build modern, responsive websites and web applications",
+    icon: "🌐",
+    color: "bg-green-500",
+    totalCourses: 7,
+    courses: [
+      { id: 9, title: "HTML & CSS Fundamentals", duration: "4 weeks", difficulty: "Beginner", progress: 0, modules: 10 },
+      { id: 10, title: "Responsive Web Design", duration: "5 weeks", difficulty: "Beginner", progress: 0, modules: 12 },
+      { id: 11, title: "React.js Development", duration: "8 weeks", difficulty: "Intermediate", progress: 0, modules: 20 },
+      { id: 12, title: "Node.js & Express", duration: "7 weeks", difficulty: "Intermediate", progress: 0, modules: 18 },
+      { id: 13, title: "Full Stack Web Development", duration: "12 weeks", difficulty: "Advanced", progress: 0, modules: 30 },
+      { id: 14, title: "Advanced React Patterns", duration: "6 weeks", difficulty: "Advanced", progress: 0, modules: 16 },
+      { id: 15, title: "Web Performance Optimization", duration: "5 weeks", difficulty: "Advanced", progress: 0, modules: 14 }
+    ]
+  },
+  {
+    id: "data-science",
+    title: "Data Science & AI",
+    description: "Analyze data, build models, and leverage AI technologies",
+    icon: "📊",
+    color: "bg-purple-500",
+    totalCourses: 6,
+    courses: [
+      { id: 16, title: "Data Analysis with Python", duration: "6 weeks", difficulty: "Beginner", progress: 0, modules: 15 },
+      { id: 17, title: "Statistics for Data Science", duration: "5 weeks", difficulty: "Beginner", progress: 0, modules: 12 },
+      { id: 18, title: "Machine Learning Fundamentals", duration: "8 weeks", difficulty: "Intermediate", progress: 0, modules: 20 },
+      { id: 19, title: "Deep Learning & Neural Networks", duration: "10 weeks", difficulty: "Advanced", progress: 0, modules: 25 },
+      { id: 20, title: "Natural Language Processing", duration: "8 weeks", difficulty: "Advanced", progress: 0, modules: 18 },
+      { id: 21, title: "Computer Vision", duration: "9 weeks", difficulty: "Advanced", progress: 0, modules: 22 }
+    ]
+  },
+  {
+    id: "cloud-devops",
+    title: "Cloud & DevOps",
+    description: "Deploy, scale, and manage cloud infrastructure",
+    icon: "☁️",
+    color: "bg-cyan-500",
+    totalCourses: 6,
+    courses: [
+      { id: 22, title: "Cloud Computing Basics", duration: "4 weeks", difficulty: "Beginner", progress: 0, modules: 10 },
+      { id: 23, title: "AWS Fundamentals", duration: "6 weeks", difficulty: "Beginner", progress: 0, modules: 14 },
+      { id: 24, title: "Docker & Containerization", duration: "5 weeks", difficulty: "Intermediate", progress: 0, modules: 12 },
+      { id: 25, title: "Kubernetes Essentials", duration: "7 weeks", difficulty: "Intermediate", progress: 0, modules: 16 },
+      { id: 26, title: "CI/CD Pipeline Development", duration: "6 weeks", difficulty: "Advanced", progress: 0, modules: 15 },
+      { id: 27, title: "Cloud Architecture & Design", duration: "8 weeks", difficulty: "Advanced", progress: 0, modules: 20 }
+    ]
+  },
+  {
+    id: "mobile-dev",
+    title: "Mobile Development",
+    description: "Create native and cross-platform mobile applications",
+    icon: "📱",
+    color: "bg-pink-500",
+    totalCourses: 5,
+    courses: [
+      { id: 28, title: "Mobile App Design Principles", duration: "4 weeks", difficulty: "Beginner", progress: 0, modules: 10 },
+      { id: 29, title: "React Native Development", duration: "8 weeks", difficulty: "Intermediate", progress: 0, modules: 18 },
+      { id: 30, title: "iOS Development with Swift", duration: "10 weeks", difficulty: "Intermediate", progress: 0, modules: 24 },
+      { id: 31, title: "Android Development with Kotlin", duration: "10 weeks", difficulty: "Intermediate", progress: 0, modules: 24 },
+      { id: 32, title: "Advanced Mobile App Architecture", duration: "7 weeks", difficulty: "Advanced", progress: 0, modules: 16 }
+    ]
+  },
+  {
+    id: "cybersecurity",
+    title: "Cybersecurity",
+    description: "Protect systems and data from cyber threats",
+    icon: "🔒",
+    color: "bg-red-500",
+    totalCourses: 6,
+    courses: [
+      { id: 33, title: "Cybersecurity Fundamentals", duration: "5 weeks", difficulty: "Beginner", progress: 0, modules: 12 },
+      { id: 34, title: "Network Security", duration: "6 weeks", difficulty: "Intermediate", progress: 0, modules: 14 },
+      { id: 35, title: "Ethical Hacking", duration: "8 weeks", difficulty: "Intermediate", progress: 0, modules: 18 },
+      { id: 36, title: "Web Application Security", duration: "6 weeks", difficulty: "Intermediate", progress: 0, modules: 15 },
+      { id: 37, title: "Penetration Testing", duration: "10 weeks", difficulty: "Advanced", progress: 0, modules: 24 },
+      { id: 38, title: "Security Architecture", duration: "8 weeks", difficulty: "Advanced", progress: 0, modules: 20 }
+    ]
+  }
+];
 
-// Function to get appropriate learning website based on learning path topic
-const getPathLearningUrl = (path: any): string => {
-  const title = path.title.toLowerCase();
-  const description = path.description.toLowerCase();
-  
-  // Software Developer paths
-  if (title.includes('software developer') || title.includes('full stack') || title.includes('programming fundamentals')) {
-    return 'https://www.freecodecamp.org/learn/';
-  }
-  
-  // AI and Machine Learning paths
-  if (title.includes('ai') || title.includes('machine learning') || title.includes('artificial intelligence') || description.includes('machine learning')) {
-    return 'https://www.coursera.org/specializations/machine-learning-introduction';
-  }
-  
-  // Cloud and DevOps paths
-  if (title.includes('cloud') || title.includes('devops') || title.includes('infrastructure') || description.includes('devops')) {
-    return 'https://aws.amazon.com/training/learn-about/cloud-practitioner/';
-  }
-  
-  // Data Science paths
-  if (title.includes('data science') || title.includes('data analyst') || description.includes('data science')) {
-    return 'https://www.kaggle.com/learn';
-  }
-  
-  // Frontend Development paths
-  if (title.includes('frontend') || title.includes('react') || title.includes('javascript')) {
-    return 'https://react.dev/learn';
-  }
-  
-  // Backend Development paths
-  if (title.includes('backend') || title.includes('server') || title.includes('api')) {
-    return 'https://nodejs.org/en/learn/getting-started/introduction-to-nodejs';
-  }
-  
-  // Mobile Development paths
-  if (title.includes('mobile') || title.includes('android') || title.includes('ios')) {
-    return 'https://developer.android.com/courses';
-  }
-  
-  // Cybersecurity paths
-  if (title.includes('security') || title.includes('cybersecurity') || description.includes('security')) {
-    return 'https://www.cybrary.it/';
-  }
-  
-  // General programming fallback
-  return 'https://www.codecademy.com/catalog/subject/web-development';
+const difficultyColors = {
+  Beginner: "bg-green-100 text-green-700",
+  Intermediate: "bg-yellow-100 text-yellow-700",
+  Advanced: "bg-red-100 text-red-700"
 };
 
 export default function LearningPaths() {
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  
-  const { data: learningPaths, isLoading } = useQuery({
-    queryKey: ["/api/learning-paths"],
-  });
+  const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<Set<number>>(new Set());
 
-  const form = useForm<z.infer<typeof createLearningPathSchema>>({
-    resolver: zodResolver(createLearningPathSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      category: "",
-      difficulty: "Beginner",
-      estimatedDuration: "",
-    },
-  });
-
-  const createPathMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof createLearningPathSchema>) => {
-      const pathData = {
-        ...data,
-        steps: [],
-        completionRate: 0,
-        estimatedHours: parseInt(data.estimatedDuration) || 20,
-        isCompleted: false,
-      };
-      const response = await apiRequest("POST", "/api/learning-paths", pathData);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success",
-        description: "Learning path created successfully. You earned 30 XP!",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/learning-paths"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
-      setIsCreateDialogOpen(false);
-      form.reset();
-    },
-    onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to create learning path",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const onSubmit = (data: z.infer<typeof createLearningPathSchema>) => {
-    createPathMutation.mutate(data);
+  const handleEnrollCourse = (course: any) => {
+    setEnrolledCourses(prev => new Set(prev).add(course.id));
+    setSelectedCourse(null);
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50">
-        <div className="flex">
-          <Sidebar />
-          <div className="flex-1">
-            <Header />
-            <main className="flex-1 overflow-auto p-6">
-              <div className="mb-6">
-                <h1 className="text-3xl font-bold text-slate-900">Learning Paths</h1>
-                <p className="text-slate-600">Structured learning journeys</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {[...Array(4)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardHeader>
-                      <div className="h-6 bg-slate-200 rounded w-3/4"></div>
-                      <div className="h-4 bg-slate-200 rounded w-1/2"></div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="h-20 bg-slate-200 rounded mb-4"></div>
-                      <div className="h-8 bg-slate-200 rounded"></div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </main>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleStartCourse = (course: any) => {
+    setSelectedCourse(course);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -182,245 +136,199 @@ export default function LearningPaths() {
         <div className="flex-1">
           <Header />
           <main className="flex-1 overflow-auto p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h1 className="text-3xl font-bold text-slate-900">Learning Paths</h1>
-                <p className="text-slate-600">Follow structured learning journeys tailored to your goals</p>
-              </div>
-              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Custom Path
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[500px]">
-                  <DialogHeader>
-                    <DialogTitle>Create Custom Learning Path</DialogTitle>
-                  </DialogHeader>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="title"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Path Title</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g., Full Stack Development Journey" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="description"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Description</FormLabel>
-                            <FormControl>
-                              <Textarea placeholder="Describe the learning objectives..." {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="category"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Category</FormLabel>
-                              <FormControl>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select category" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="Programming">Programming</SelectItem>
-                                    <SelectItem value="Data Science">Data Science</SelectItem>
-                                    <SelectItem value="Web Development">Web Development</SelectItem>
-                                    <SelectItem value="Mobile Development">Mobile Development</SelectItem>
-                                    <SelectItem value="DevOps">DevOps</SelectItem>
-                                    <SelectItem value="Cybersecurity">Cybersecurity</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        
-                        <FormField
-                          control={form.control}
-                          name="difficulty"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Difficulty</FormLabel>
-                              <FormControl>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select difficulty" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="Beginner">Beginner</SelectItem>
-                                    <SelectItem value="Intermediate">Intermediate</SelectItem>
-                                    <SelectItem value="Advanced">Advanced</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      
-                      <FormField
-                        control={form.control}
-                        name="estimatedDuration"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Estimated Duration (weeks)</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g., 12" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <div className="flex justify-end space-x-2">
-                        <Button 
-                          type="button" 
-                          variant="outline" 
-                          onClick={() => setIsCreateDialogOpen(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button 
-                          type="submit" 
-                          disabled={createPathMutation.isPending}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          {createPathMutation.isPending ? "Creating..." : "Create Path"}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </DialogContent>
-              </Dialog>
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">Learning Paths</h1>
+              <p className="text-slate-600">
+                Explore structured learning journeys organized by topics with {learningTopics.reduce((acc, topic) => acc + topic.totalCourses, 0)} courses
+              </p>
             </div>
 
-      {learningPaths && Array.isArray(learningPaths) && learningPaths.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {learningPaths.map((path: any) => (
-            <Card key={path.id} className="hover:shadow-lg transition-shadow border-slate-200">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-xl font-semibold text-slate-900">
-                      {path.title}
-                    </CardTitle>
-                    <div className="flex items-center space-x-2 mt-2">
-                      <Badge variant="secondary" className="text-xs">
-                        {path.difficulty}
-                      </Badge>
-                      <Badge variant="outline" className="text-xs">
-                        {path.estimatedDuration || "4-6"} weeks
-                      </Badge>
+            {/* Course Detail Modal */}
+            {selectedCourse && (
+              <Card className="mb-6 border-blue-300 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-2xl mb-2">{selectedCourse.title}</CardTitle>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge className={difficultyColors[selectedCourse.difficulty as keyof typeof difficultyColors]}>
+                          {selectedCourse.difficulty}
+                        </Badge>
+                        <Badge variant="outline">
+                          <Clock className="h-3 w-3 mr-1" />
+                          {selectedCourse.duration}
+                        </Badge>
+                        <Badge variant="outline">
+                          <BookOpen className="h-3 w-3 mr-1" />
+                          {selectedCourse.modules} modules
+                        </Badge>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center text-green-600">
-                    <TrendingUp className="h-5 w-5" />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-slate-600 mb-4">
-                  {path.description || "A comprehensive learning path to master essential skills."}
-                </p>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-sm text-slate-600">
-                    <div className="flex items-center">
-                      <CheckCircle className="h-4 w-4 mr-1 text-green-600" />
-                      {Math.round(Math.random() * 5 + 3)} courses
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="h-4 w-4 mr-1" />
-                      {Math.round(Math.random() * 20 + 10)} hours
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Overall Progress</span>
-                      <span>{Math.round((path.progress || 0) * 100)}%</span>
-                    </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div 
-                        className="bg-green-600 h-2 rounded-full" 
-                        style={{ width: `${Math.round((path.progress || 0) * 100)}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex space-x-2">
-                    <Button 
-                      className="flex-1" 
-                      variant={path.progress > 0 ? "default" : "outline"}
-                      onClick={() => {
-                        const learningUrl = getPathLearningUrl(path);
-                        window.open(learningUrl, '_blank', 'noopener,noreferrer');
-                        toast({
-                          title: path.progress > 0 ? "Continuing Path" : "Path Started",
-                          description: `Opening ${path.title} learning materials. You earned 10 XP!`,
-                        });
-                      }}
-                    >
-                      <span className="mr-2">
-                        {path.progress > 0 ? "Continue Path" : "Start Learning"}
-                      </span>
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => {
-                        const learningUrl = getPathLearningUrl(path);
-                        window.open(learningUrl, '_blank', 'noopener,noreferrer');
-                        toast({
-                          title: "Opening Details",
-                          description: `View detailed curriculum for ${path.title}`,
-                        });
-                      }}
-                    >
-                      View Details
+                    <Button variant="ghost" onClick={() => setSelectedCourse(null)}>
+                      ✕
                     </Button>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <Target className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-2">No learning paths yet</h3>
-          <p className="text-slate-600 mb-6">Create a structured learning journey to achieve your goals</p>
-          <Button 
-            className="bg-blue-600 hover:bg-blue-700"
-            onClick={() => setIsCreateDialogOpen(true)}
-          >
-            <Target className="h-4 w-4 mr-2" />
-            Explore Learning Paths
-          </Button>
-        </div>
-      )}
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-semibold mb-2">What you'll learn:</h3>
+                      <ul className="space-y-2">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                          <span className="text-slate-600">Core concepts and fundamentals</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                          <span className="text-slate-600">Practical hands-on projects</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                          <span className="text-slate-600">Industry best practices</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                          <span className="text-slate-600">Real-world applications</span>
+                        </li>
+                      </ul>
+                    </div>
+                    
+                    <div className="pt-4 flex gap-3">
+                      <Button 
+                        className="flex-1 bg-blue-600 hover:bg-blue-700"
+                        onClick={() => handleEnrollCourse(selectedCourse)}
+                        data-testid={`enroll-course-${selectedCourse.id}`}
+                      >
+                        <Trophy className="h-4 w-4 mr-2" />
+                        Enroll Now
+                      </Button>
+                      <Button variant="outline" onClick={() => setSelectedCourse(null)}>
+                        Close
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Learning Topics Accordion */}
+            <Accordion type="multiple" className="space-y-4">
+              {learningTopics.map((topic) => (
+                <AccordionItem 
+                  key={topic.id} 
+                  value={topic.id}
+                  className="border rounded-lg bg-white shadow-sm"
+                >
+                  <AccordionTrigger className="px-6 hover:no-underline">
+                    <div className="flex items-center justify-between w-full pr-4">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 ${topic.color} rounded-lg flex items-center justify-center text-2xl`}>
+                          {topic.icon}
+                        </div>
+                        <div className="text-left">
+                          <h3 className="text-xl font-semibold text-slate-900">{topic.title}</h3>
+                          <p className="text-sm text-slate-600">{topic.description}</p>
+                        </div>
+                      </div>
+                      <Badge variant="secondary" className="ml-4">
+                        {topic.totalCourses} courses
+                      </Badge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6 pb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                      {topic.courses.map((course) => {
+                        const isEnrolled = enrolledCourses.has(course.id);
+                        return (
+                          <Card 
+                            key={course.id} 
+                            className={`hover:shadow-md transition-shadow cursor-pointer ${
+                              isEnrolled ? 'border-green-300 bg-green-50' : ''
+                            }`}
+                            onClick={() => !isEnrolled && handleStartCourse(course)}
+                            data-testid={`course-card-${course.id}`}
+                          >
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between mb-3">
+                                <div className="flex-1">
+                                  <h4 className="font-semibold text-slate-900 mb-2">
+                                    {course.title}
+                                  </h4>
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <Badge className={`text-xs ${difficultyColors[course.difficulty as keyof typeof difficultyColors]}`}>
+                                      {course.difficulty}
+                                    </Badge>
+                                    <span className="text-xs text-slate-500">
+                                      <Clock className="h-3 w-3 inline mr-1" />
+                                      {course.duration}
+                                    </span>
+                                    <span className="text-xs text-slate-500">
+                                      <BookOpen className="h-3 w-3 inline mr-1" />
+                                      {course.modules} modules
+                                    </span>
+                                  </div>
+                                </div>
+                                {isEnrolled && (
+                                  <CheckCircle className="h-5 w-5 text-green-600" />
+                                )}
+                              </div>
+                              
+                              {isEnrolled && (
+                                <div className="space-y-2">
+                                  <div className="flex justify-between text-xs text-slate-600">
+                                    <span>Progress</span>
+                                    <span>{course.progress}%</span>
+                                  </div>
+                                  <Progress value={course.progress} className="h-1" />
+                                  <Button size="sm" className="w-full mt-2" data-testid={`continue-course-${course.id}`}>
+                                    Continue Learning
+                                    <ChevronRight className="h-4 w-4 ml-1" />
+                                  </Button>
+                                </div>
+                              )}
+                              
+                              {!isEnrolled && (
+                                <Button 
+                                  size="sm" 
+                                  variant="outline" 
+                                  className="w-full mt-2"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleStartCourse(course);
+                                  }}
+                                  data-testid={`view-course-${course.id}`}
+                                >
+                                  View Course
+                                  <ChevronRight className="h-4 w-4 ml-1" />
+                                </Button>
+                              )}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+
+            {/* Enrolled Courses Summary */}
+            {enrolledCourses.size > 0 && (
+              <Card className="mt-6 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Star className="h-5 w-5 text-green-600" />
+                    Your Enrolled Courses
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-600">
+                    You've enrolled in <strong>{enrolledCourses.size}</strong> course{enrolledCourses.size !== 1 ? 's' : ''}. 
+                    Keep learning to unlock achievements and level up!
+                  </p>
+                </CardContent>
+              </Card>
+            )}
           </main>
         </div>
       </div>
