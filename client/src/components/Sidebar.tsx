@@ -18,7 +18,7 @@ export default function Sidebar() {
     { icon: Target, label: "Learning Paths", path: "/learning-paths", badge: null },
     { icon: GraduationCap, label: "Skill Assessment", path: "/skill-assessment", badge: null },
     { icon: Bot, label: "AI Tutor", path: "/ai-tutor", badge: "•" },
-    { icon: Brain, label: "Diagnostic Quiz", path: "/diagnostic", badge: null },
+    { icon: Brain, label: "Diagnostic Quiz", path: "/diagnostic-quiz", badge: null },
     { icon: BarChart3, label: "Progress", path: "/progress", badge: null },
     { icon: Users, label: "Study Groups", path: "/study-groups", badge: null },
   ];

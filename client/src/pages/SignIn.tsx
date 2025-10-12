@@ -33,6 +33,12 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
+      // Store user email in localStorage for demo mode
+      localStorage.setItem("userEmail", data.email);
+      
+      // Dispatch custom event to notify other components
+      window.dispatchEvent(new Event('userEmailChanged'));
+      
       // For demo mode, redirect to diagnostic quiz
       setLocation("/diagnostic-quiz");
     } catch (error) {

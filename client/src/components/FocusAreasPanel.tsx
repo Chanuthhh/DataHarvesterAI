@@ -76,7 +76,52 @@ export default function FocusAreasPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Main Focus Areas Card */}
+      {/* Recommended Courses - Most Prominent */}
+      {recommendations && recommendations.suggestedCourses.length > 0 && (
+        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300 shadow-md">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Book className="h-5 w-5 text-blue-600" />
+              Recommended Courses for You
+            </CardTitle>
+            <p className="text-sm text-slate-600">
+              Based on your assessment, start with these courses
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-3">
+              {recommendations.suggestedCourses.map((course, index) => (
+                <div 
+                  key={index} 
+                  className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200 hover:border-blue-400 transition-colors cursor-pointer"
+                  data-testid={`course-recommendation-${index}`}
+                >
+                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Book className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900" data-testid={`text-course-suggestion-${index}`}>
+                      {course}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {recommendations.difficulty} Level • Recommended for {subject ? subject.replace('_', ' ') : 'you'}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-blue-500 mt-1" />
+                </div>
+              ))}
+            </div>
+            
+            <div className="pt-2 border-t border-blue-200">
+              <p className="text-sm text-slate-600 mb-2">
+                <strong>Learning Path:</strong> {recommendations.estimatedLearningPath}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Focus Areas Card */}
       <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -135,55 +180,24 @@ export default function FocusAreasPanel() {
               </div>
             </div>
           )}
+
+          <div className="flex items-center justify-between pt-2 border-t border-orange-200">
+            <div className="flex items-center gap-1 text-xs text-slate-500">
+              <Clock className="h-3 w-3" />
+              <span>Updated {completedDate}</span>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setLocation("/diagnostic-quiz")}
+              data-testid="button-retake-quiz"
+            >
+              Retake Quiz
+              <ArrowRight className="h-3 w-3 ml-1" />
+            </Button>
+          </div>
         </CardContent>
       </Card>
-
-      {/* Recommendations Card */}
-      {recommendations && (
-        <Card className="border-blue-200">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Book className="h-4 w-4 text-blue-600" />
-              Recommended Learning Path
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-slate-600">
-              {recommendations.estimatedLearningPath}
-            </p>
-            
-            {recommendations.suggestedCourses.length > 0 && (
-              <div>
-                <h5 className="text-sm font-medium text-slate-700 mb-2">Suggested courses:</h5>
-                <div className="space-y-1">
-                  {recommendations.suggestedCourses.slice(0, 2).map((course, index) => (
-                    <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
-                      <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                      <span data-testid={`text-course-suggestion-${index}`}>{course}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-2">
-              <div className="flex items-center gap-1 text-xs text-slate-500">
-                <Clock className="h-3 w-3" />
-                <span>Updated {completedDate}</span>
-              </div>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setLocation("/diagnostic-quiz")}
-                data-testid="button-retake-quiz"
-              >
-                Retake Quiz
-                <ArrowRight className="h-3 w-3 ml-1" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }
