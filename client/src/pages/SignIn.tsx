@@ -33,8 +33,8 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
-      // For demo mode, redirect to dashboard
-      setLocation("/dashboard");
+      // For demo mode, redirect to diagnostic quiz
+      setLocation("/diagnostic-quiz");
     } catch (error) {
       toast({
         title: "Error",
