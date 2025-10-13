@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { BookOpen, Target, Clock, CheckCircle, ChevronRight, Trophy, Star, PlayCircle, FileText, Video, Code } from "lucide-react";
+import { BookOpen, Target, Clock, CheckCircle, ChevronRight, Trophy, Star, PlayCircle, FileText, Video, Code, ExternalLink, Download } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
@@ -147,10 +147,78 @@ const getModuleTitle = (courseTitle: string, moduleNum: number) => {
   return titles[moduleNum % titles.length];
 };
 
+// Generate module content based on type
+const getModuleContent = (module: any, courseTitle: string) => {
+  const courseTopic = courseTitle.toLowerCase();
+  
+  if (module.type === "video") {
+    const videoResources = [
+      { title: "Video Tutorial", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", platform: "YouTube" },
+      { title: "Interactive Lesson", url: "https://www.freecodecamp.org", platform: "freeCodeCamp" },
+      { title: "Expert Walkthrough", url: "https://www.coursera.org", platform: "Coursera" }
+    ];
+    return {
+      type: "video",
+      description: `Watch comprehensive video lessons covering ${module.title.split(': ')[1]}. This module includes visual demonstrations, code examples, and expert explanations.`,
+      resources: videoResources,
+      exercises: [
+        "Follow along with the video tutorial",
+        "Complete the interactive coding challenges",
+        "Review the supplementary documentation"
+      ]
+    };
+  } else if (module.type === "project") {
+    return {
+      type: "project",
+      description: `Build a real-world project to apply what you've learned. This hands-on module will reinforce your understanding through practical application.`,
+      projectTitle: `${courseTitle} - ${module.title.split(': ')[1]}`,
+      requirements: [
+        "Complete all previous modules in this course",
+        "Set up your development environment",
+        "Review the project requirements document"
+      ],
+      steps: [
+        "1. Clone the starter repository from GitHub",
+        "2. Review the project specifications and requirements",
+        "3. Implement the core functionality following best practices",
+        "4. Test your implementation thoroughly",
+        "5. Submit your project for review"
+      ],
+      resources: [
+        { title: "Project Starter Code", url: "https://github.com", platform: "GitHub" },
+        { title: "Project Guidelines", url: "https://docs.google.com", platform: "Docs" }
+      ]
+    };
+  } else {
+    const readingResources = [
+      { title: "Official Documentation", url: "https://developer.mozilla.org", platform: "MDN" },
+      { title: "In-depth Article", url: "https://medium.com", platform: "Medium" },
+      { title: "Interactive Tutorial", url: "https://www.codecademy.com", platform: "Codecademy" }
+    ];
+    return {
+      type: "reading",
+      description: `Study essential concepts and theory for ${module.title.split(': ')[1]}. This module provides foundational knowledge through curated readings and documentation.`,
+      topics: [
+        "Fundamental concepts and terminology",
+        "Key principles and best practices",
+        "Common patterns and anti-patterns",
+        "Real-world applications and use cases"
+      ],
+      resources: readingResources,
+      quiz: {
+        questions: 5,
+        passingScore: 80,
+        attempts: 3
+      }
+    };
+  }
+};
+
 export default function LearningPaths() {
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [enrolledCourses, setEnrolledCourses] = useState<Set<number>>(new Set());
   const [activeCourse, setActiveCourse] = useState<any>(null);
+  const [activeModule, setActiveModule] = useState<any>(null);
 
   const handleEnrollCourse = (course: any) => {
     setEnrolledCourses(prev => new Set(prev).add(course.id));
@@ -163,6 +231,11 @@ export default function LearningPaths() {
 
   const handleContinueLearning = (course: any) => {
     setActiveCourse(course);
+    setActiveModule(null);
+  };
+
+  const handleStartModule = (module: any) => {
+    setActiveModule(module);
   };
 
   const getModuleIcon = (type: string) => {
@@ -183,8 +256,227 @@ export default function LearningPaths() {
         <div className="flex-1">
           <Header />
           <main className="flex-1 overflow-auto p-6">
-            {/* Active Course Content View */}
-            {activeCourse ? (
+            {/* Module Content View */}
+            {activeModule && activeCourse ? (
+              <div className="space-y-6">
+                <div className="flex items-center gap-4 mb-6">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setActiveModule(null)}
+                    data-testid="back-to-modules"
+                  >
+                    <ChevronRight className="h-4 w-4 rotate-180 mr-2" />
+                    Back to Modules
+                  </Button>
+                </div>
+
+                <Card className="border-blue-300 shadow-lg">
+                  <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="p-2 bg-blue-600 rounded-lg text-white">
+                        {getModuleIcon(activeModule.type)}
+                      </div>
+                      <div>
+                        <CardTitle className="text-2xl">{activeModule.title}</CardTitle>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant="outline">{activeModule.type}</Badge>
+                          <Badge variant="outline">
+                            <Clock className="h-3 w-3 mr-1" />
+                            {activeModule.duration}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    {(() => {
+                      const content = getModuleContent(activeModule, activeCourse.title);
+                      
+                      return (
+                        <div className="space-y-6">
+                          <div>
+                            <h3 className="text-lg font-semibold mb-3">Overview</h3>
+                            <p className="text-slate-600">{content.description}</p>
+                          </div>
+
+                          {content.type === "reading" && (
+                            <>
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Topics Covered</h3>
+                                <ul className="space-y-2">
+                                  {content.topics?.map((topic: string, idx: number) => (
+                                    <li key={idx} className="flex items-start gap-2">
+                                      <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                                      <span className="text-slate-600">{topic}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Learning Resources</h3>
+                                <div className="space-y-3">
+                                  {content.resources.map((resource: any, idx: number) => (
+                                    <Card key={idx} className="hover:shadow-md transition-shadow">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-3">
+                                            <BookOpen className="h-5 w-5 text-blue-600" />
+                                            <div>
+                                              <h4 className="font-medium">{resource.title}</h4>
+                                              <p className="text-sm text-slate-500">{resource.platform}</p>
+                                            </div>
+                                          </div>
+                                          <Button size="sm" variant="outline" asChild>
+                                            <a href={resource.url} target="_blank" rel="noopener noreferrer" data-testid={`resource-${idx}`}>
+                                              Open
+                                              <ExternalLink className="h-3 w-3 ml-2" />
+                                            </a>
+                                          </Button>
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="bg-blue-50 p-4 rounded-lg">
+                                <h3 className="text-lg font-semibold mb-2">Module Quiz</h3>
+                                <p className="text-slate-600 mb-3">
+                                  Test your knowledge with {content.quiz?.questions} questions. 
+                                  Passing score: {content.quiz?.passingScore}%
+                                </p>
+                                <Button className="bg-blue-600 hover:bg-blue-700" data-testid="take-quiz">
+                                  <PlayCircle className="h-4 w-4 mr-2" />
+                                  Take Quiz
+                                </Button>
+                              </div>
+                            </>
+                          )}
+
+                          {content.type === "video" && (
+                            <>
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Video Lessons</h3>
+                                <div className="space-y-3">
+                                  {content.resources.map((resource: any, idx: number) => (
+                                    <Card key={idx} className="hover:shadow-md transition-shadow">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-3">
+                                            <div className="p-2 bg-red-100 rounded-lg">
+                                              <Video className="h-5 w-5 text-red-600" />
+                                            </div>
+                                            <div>
+                                              <h4 className="font-medium">{resource.title}</h4>
+                                              <p className="text-sm text-slate-500">{resource.platform}</p>
+                                            </div>
+                                          </div>
+                                          <Button size="sm" className="bg-red-600 hover:bg-red-700" asChild>
+                                            <a href={resource.url} target="_blank" rel="noopener noreferrer" data-testid={`video-${idx}`}>
+                                              <PlayCircle className="h-4 w-4 mr-2" />
+                                              Watch
+                                            </a>
+                                          </Button>
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Practice Exercises</h3>
+                                <ul className="space-y-2">
+                                  {content.exercises?.map((exercise: string, idx: number) => (
+                                    <li key={idx} className="flex items-start gap-2">
+                                      <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
+                                      <span className="text-slate-600">{exercise}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </>
+                          )}
+
+                          {content.type === "project" && (
+                            <>
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Project: {content.projectTitle}</h3>
+                                <div className="bg-purple-50 p-4 rounded-lg">
+                                  <h4 className="font-semibold mb-2">Requirements</h4>
+                                  <ul className="space-y-1">
+                                    {content.requirements?.map((req: string, idx: number) => (
+                                      <li key={idx} className="text-sm text-slate-600">• {req}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Implementation Steps</h3>
+                                <div className="space-y-2">
+                                  {content.steps?.map((step: string, idx: number) => (
+                                    <div key={idx} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
+                                      <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">
+                                        {idx + 1}
+                                      </div>
+                                      <p className="text-slate-600 flex-1">{step.substring(3)}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div>
+                                <h3 className="text-lg font-semibold mb-3">Project Resources</h3>
+                                <div className="space-y-3">
+                                  {content.resources.map((resource: any, idx: number) => (
+                                    <Card key={idx} className="hover:shadow-md transition-shadow">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-3">
+                                            <Download className="h-5 w-5 text-purple-600" />
+                                            <div>
+                                              <h4 className="font-medium">{resource.title}</h4>
+                                              <p className="text-sm text-slate-500">{resource.platform}</p>
+                                            </div>
+                                          </div>
+                                          <Button size="sm" variant="outline" asChild>
+                                            <a href={resource.url} target="_blank" rel="noopener noreferrer" data-testid={`project-resource-${idx}`}>
+                                              Access
+                                              <ExternalLink className="h-3 w-3 ml-2" />
+                                            </a>
+                                          </Button>
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <Button className="w-full bg-purple-600 hover:bg-purple-700" size="lg" data-testid="submit-project">
+                                <Code className="h-4 w-4 mr-2" />
+                                Submit Project
+                              </Button>
+                            </>
+                          )}
+
+                          <div className="flex gap-3 pt-4">
+                            <Button variant="outline" className="flex-1" onClick={() => setActiveModule(null)}>
+                              Back to Modules
+                            </Button>
+                            <Button className="flex-1 bg-green-600 hover:bg-green-700" data-testid="mark-complete">
+                              <CheckCircle className="h-4 w-4 mr-2" />
+                              Mark as Complete
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
+              </div>
+            ) : activeCourse ? (
               <div className="space-y-6">
                 <div className="flex items-center gap-4 mb-6">
                   <Button 
@@ -256,6 +548,7 @@ export default function LearningPaths() {
                               <Button 
                                 size="sm" 
                                 className="ml-4"
+                                onClick={() => handleStartModule(module)}
                                 data-testid={`start-module-${module.id}`}
                               >
                                 <PlayCircle className="h-4 w-4 mr-2" />
