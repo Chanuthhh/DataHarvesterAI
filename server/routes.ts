@@ -2072,6 +2072,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Course enrollment endpoints
+  app.post('/api/course-enrollments', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || 'demo-user';
+      const { courseId, courseTitle, totalModules } = req.body;
+      
+      // Check if already enrolled
+      const existingEnrollment = await storage.getCourseEnrollment(userId, courseId);
+      if (existingEnrollment) {
+        return res.json(existingEnrollment);
+      }
+      
+      // Create new enrollment
+      const enrollment = await storage.createCourseEnrollment({
+        userId,
+        courseId,
+        courseTitle,
+        totalModules,
+        completedModules: 0,
+        progress: 0,
+      });
+      
+      res.json(enrollment);
+    } catch (error) {
+      console.error("Error creating course enrollment:", error);
+      res.status(500).json({ message: "Failed to enroll in course" });
+    }
+  });
+
+  app.get('/api/course-enrollments', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || 'demo-user';
+      const enrollments = await storage.getCourseEnrollments(userId);
+      res.json(enrollments);
+    } catch (error) {
+      console.error("Error fetching enrollments:", error);
+      res.status(500).json({ message: "Failed to fetch enrollments" });
+    }
+  });
+
+  app.get('/api/course-enrollments/:courseId', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || 'demo-user';
+      const courseId = parseInt(req.params.courseId);
+      const enrollment = await storage.getCourseEnrollment(userId, courseId);
+      
+      if (!enrollment) {
+        return res.json(null);
+      }
+      
+      res.json(enrollment);
+    } catch (error) {
+      console.error("Error fetching enrollment:", error);
+      res.status(500).json({ message: "Failed to fetch enrollment" });
+    }
+  });
+
+  // Module completion endpoints
+  app.post('/api/module-completions', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || 'demo-user';
+      const { courseId, moduleId, moduleTitle } = req.body;
+      
+      // Check if already completed
+      const existingCompletion = await storage.getModuleCompletion(userId, courseId, moduleId);
+      if (existingCompletion) {
+        return res.json(existingCompletion);
+      }
+      
+      // Create completion record
+      const completion = await storage.createModuleCompletion({
+        userId,
+        courseId,
+        moduleId,
+        moduleTitle,
+      });
+      
+      // Update course enrollment progress
+      await storage.updateCourseProgress(userId, courseId);
+      
+      res.json(completion);
+    } catch (error) {
+      console.error("Error creating module completion:", error);
+      res.status(500).json({ message: "Failed to complete module" });
+    }
+  });
+
+  app.get('/api/module-completions/:courseId', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || 'demo-user';
+      const courseId = parseInt(req.params.courseId);
+      const completions = await storage.getModuleCompletions(userId, courseId);
+      res.json(completions);
+    } catch (error) {
+      console.error("Error fetching module completions:", error);
+      res.status(500).json({ message: "Failed to fetch module completions" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

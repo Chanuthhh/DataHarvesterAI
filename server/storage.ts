@@ -12,6 +12,8 @@ import {
   diagnosticQuizzes,
   quizQuestions,
   learnerProfiles,
+  courseEnrollments,
+  moduleCompletions,
   type User,
   type UpsertUser,
   type Course,
@@ -38,6 +40,10 @@ import {
   type InsertQuizQuestion,
   type LearnerProfile,
   type InsertLearnerProfile,
+  type CourseEnrollment,
+  type InsertCourseEnrollment,
+  type ModuleCompletion,
+  type InsertModuleCompletion,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -116,6 +122,17 @@ export interface IStorage {
   // Learner profile operations
   getLearnerProfile(userId: string): Promise<LearnerProfile | undefined>;
   createOrUpdateLearnerProfile(profile: InsertLearnerProfile): Promise<LearnerProfile>;
+  
+  // Course enrollment operations
+  getCourseEnrollments(userId: string): Promise<any[]>;
+  getCourseEnrollment(userId: string, courseId: number): Promise<any | undefined>;
+  createCourseEnrollment(enrollment: any): Promise<any>;
+  updateCourseProgress(userId: string, courseId: number): Promise<void>;
+  
+  // Module completion operations
+  getModuleCompletions(userId: string, courseId: number): Promise<any[]>;
+  getModuleCompletion(userId: string, courseId: number, moduleId: number): Promise<any | undefined>;
+  createModuleCompletion(completion: any): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -557,6 +574,108 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return updatedProfile;
+  }
+  
+  // Course enrollment operations
+  async getCourseEnrollments(userId: string): Promise<CourseEnrollment[]> {
+    return await db
+      .select()
+      .from(courseEnrollments)
+      .where(eq(courseEnrollments.userId, userId))
+      .orderBy(desc(courseEnrollments.lastAccessedAt));
+  }
+  
+  async getCourseEnrollment(userId: string, courseId: number): Promise<CourseEnrollment | undefined> {
+    const [enrollment] = await db
+      .select()
+      .from(courseEnrollments)
+      .where(
+        and(
+          eq(courseEnrollments.userId, userId),
+          eq(courseEnrollments.courseId, courseId)
+        )
+      );
+    return enrollment;
+  }
+  
+  async createCourseEnrollment(enrollment: InsertCourseEnrollment): Promise<CourseEnrollment> {
+    const [newEnrollment] = await db
+      .insert(courseEnrollments)
+      .values(enrollment)
+      .returning();
+    return newEnrollment;
+  }
+  
+  async updateCourseProgress(userId: string, courseId: number): Promise<void> {
+    // Get the enrollment
+    const enrollment = await this.getCourseEnrollment(userId, courseId);
+    if (!enrollment) return;
+    
+    // Count completed modules
+    const completedModules = await db
+      .select()
+      .from(moduleCompletions)
+      .where(
+        and(
+          eq(moduleCompletions.userId, userId),
+          eq(moduleCompletions.courseId, courseId)
+        )
+      );
+    
+    const completedCount = completedModules.length;
+    const progress = enrollment.totalModules > 0 
+      ? (completedCount / enrollment.totalModules) * 100 
+      : 0;
+    
+    // Update enrollment
+    await db
+      .update(courseEnrollments)
+      .set({
+        completedModules: completedCount,
+        progress: progress,
+        lastAccessedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(courseEnrollments.userId, userId),
+          eq(courseEnrollments.courseId, courseId)
+        )
+      );
+  }
+  
+  // Module completion operations
+  async getModuleCompletions(userId: string, courseId: number): Promise<ModuleCompletion[]> {
+    return await db
+      .select()
+      .from(moduleCompletions)
+      .where(
+        and(
+          eq(moduleCompletions.userId, userId),
+          eq(moduleCompletions.courseId, courseId)
+        )
+      );
+  }
+  
+  async getModuleCompletion(userId: string, courseId: number, moduleId: number): Promise<ModuleCompletion | undefined> {
+    const [completion] = await db
+      .select()
+      .from(moduleCompletions)
+      .where(
+        and(
+          eq(moduleCompletions.userId, userId),
+          eq(moduleCompletions.courseId, courseId),
+          eq(moduleCompletions.moduleId, moduleId)
+        )
+      );
+    return completion;
+  }
+  
+  async createModuleCompletion(completion: InsertModuleCompletion): Promise<ModuleCompletion> {
+    const [newCompletion] = await db
+      .insert(moduleCompletions)
+      .values(completion)
+      .returning();
+    return newCompletion;
   }
 }
 
