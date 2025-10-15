@@ -2,8 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertStudyGroupSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema } from "@shared/schema";
+import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertStudyGroupSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema, users } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 // Helper functions for diagnostic quiz
 function createSampleQuestions(subject: string) {
@@ -2075,8 +2077,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Course enrollment endpoints
   app.post('/api/course-enrollments', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'demo-user';
+      let userId = req.user?.claims?.sub || 'demo-user';
       const { courseId, courseTitle, totalModules } = req.body;
+      
+      // For demo mode, find or create demo user
+      if (userId === 'demo-user') {
+        // Check if a demo user already exists by email
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        
+        if (existingDemoUser) {
+          // Use the existing demo user's ID
+          userId = existingDemoUser.id;
+        } else {
+          // Create new demo user
+          const [newUser] = await db.insert(users).values({
+            id: 'demo-user',
+            email: 'demo@adaptivelearn.com',
+            firstName: 'Demo',
+            lastName: 'User',
+            profileImageUrl: '',
+          }).returning();
+          userId = newUser.id;
+        }
+      }
       
       // Check if already enrolled
       const existingEnrollment = await storage.getCourseEnrollment(userId, courseId);
@@ -2103,7 +2126,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/course-enrollments', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'demo-user';
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      // For demo mode, find existing demo user
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) {
+          userId = existingDemoUser.id;
+        }
+      }
+      
       const enrollments = await storage.getCourseEnrollments(userId);
       res.json(enrollments);
     } catch (error) {
@@ -2114,7 +2146,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/course-enrollments/:courseId', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'demo-user';
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      // For demo mode, find existing demo user
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) {
+          userId = existingDemoUser.id;
+        }
+      }
+      
       const courseId = parseInt(req.params.courseId);
       const enrollment = await storage.getCourseEnrollment(userId, courseId);
       
@@ -2132,8 +2173,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Module completion endpoints
   app.post('/api/module-completions', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'demo-user';
+      let userId = req.user?.claims?.sub || 'demo-user';
       const { courseId, moduleId, moduleTitle } = req.body;
+      
+      // For demo mode, find or create demo user
+      if (userId === 'demo-user') {
+        // Check if a demo user already exists by email
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        
+        if (existingDemoUser) {
+          // Use the existing demo user's ID
+          userId = existingDemoUser.id;
+        } else {
+          // Create new demo user
+          const [newUser] = await db.insert(users).values({
+            id: 'demo-user',
+            email: 'demo@adaptivelearn.com',
+            firstName: 'Demo',
+            lastName: 'User',
+            profileImageUrl: '',
+          }).returning();
+          userId = newUser.id;
+        }
+      }
       
       // Check if already completed
       const existingCompletion = await storage.getModuleCompletion(userId, courseId, moduleId);
@@ -2161,7 +2223,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/module-completions/:courseId', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'demo-user';
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      // For demo mode, find existing demo user
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) {
+          userId = existingDemoUser.id;
+        }
+      }
+      
       const courseId = parseInt(req.params.courseId);
       const completions = await storage.getModuleCompletions(userId, courseId);
       res.json(completions);

@@ -246,17 +246,27 @@ export default function LearningPaths() {
   // Enroll in course mutation
   const enrollMutation = useMutation({
     mutationFn: async (course: any) => {
-      return await apiRequest('/api/course-enrollments', 'POST', {
+      console.log('Enrolling in course:', course);
+      return await apiRequest('POST', '/api/course-enrollments', {
         courseId: course.id,
         courseTitle: course.title,
         totalModules: course.modules,
       });
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Enrollment successful:', data);
       queryClient.invalidateQueries({ queryKey: ['/api/course-enrollments'] });
       toast({
         title: "Enrolled Successfully!",
         description: "You've been enrolled in the course.",
+      });
+    },
+    onError: (error) => {
+      console.error('Enrollment error:', error);
+      toast({
+        title: "Enrollment Failed",
+        description: "There was an error enrolling in the course. Please try again.",
+        variant: "destructive",
       });
     },
   });
@@ -264,7 +274,7 @@ export default function LearningPaths() {
   // Complete module mutation
   const completeMutation = useMutation({
     mutationFn: async ({ courseId, moduleId, moduleTitle }: any) => {
-      return await apiRequest('/api/module-completions', 'POST', {
+      return await apiRequest('POST', '/api/module-completions', {
         courseId,
         moduleId,
         moduleTitle,
@@ -719,10 +729,11 @@ export default function LearningPaths() {
                           <Button 
                             className="flex-1 bg-blue-600 hover:bg-blue-700"
                             onClick={() => handleEnrollCourse(selectedCourse)}
+                            disabled={enrollMutation.isPending}
                             data-testid={`enroll-course-${selectedCourse.id}`}
                           >
                             <Trophy className="h-4 w-4 mr-2" />
-                            Enroll Now
+                            {enrollMutation.isPending ? 'Enrolling...' : 'Enroll Now'}
                           </Button>
                           <Button variant="outline" onClick={() => setSelectedCourse(null)}>
                             Close
