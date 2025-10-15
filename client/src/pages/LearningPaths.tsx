@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +7,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BookOpen, Target, Clock, CheckCircle, ChevronRight, Trophy, Star, PlayCircle, FileText, Video, Code, ExternalLink, Download } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 // Learning path topics with dynamically generated courses
 const learningTopics = [
@@ -219,9 +222,67 @@ export default function LearningPaths() {
   const [enrolledCourses, setEnrolledCourses] = useState<Set<number>>(new Set());
   const [activeCourse, setActiveCourse] = useState<any>(null);
   const [activeModule, setActiveModule] = useState<any>(null);
+  const { toast } = useToast();
+
+  // Fetch enrolled courses
+  const { data: enrollments = [] } = useQuery<any[]>({
+    queryKey: ['/api/course-enrollments'],
+  });
+
+  // Fetch completed modules for active course
+  const { data: completedModules = [] } = useQuery<any[]>({
+    queryKey: ['/api/module-completions', activeCourse?.id],
+    enabled: !!activeCourse,
+  });
+
+  // Update local enrolled courses when enrollments load
+  useEffect(() => {
+    if (enrollments.length > 0) {
+      const enrolledSet = new Set<number>(enrollments.map((e: any) => e.courseId));
+      setEnrolledCourses(enrolledSet);
+    }
+  }, [enrollments]);
+
+  // Enroll in course mutation
+  const enrollMutation = useMutation({
+    mutationFn: async (course: any) => {
+      return await apiRequest('/api/course-enrollments', 'POST', {
+        courseId: course.id,
+        courseTitle: course.title,
+        totalModules: course.modules,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/course-enrollments'] });
+      toast({
+        title: "Enrolled Successfully!",
+        description: "You've been enrolled in the course.",
+      });
+    },
+  });
+
+  // Complete module mutation
+  const completeMutation = useMutation({
+    mutationFn: async ({ courseId, moduleId, moduleTitle }: any) => {
+      return await apiRequest('/api/module-completions', 'POST', {
+        courseId,
+        moduleId,
+        moduleTitle,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/module-completions', activeCourse?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/course-enrollments'] });
+      toast({
+        title: "Module Completed!",
+        description: "Great progress! Keep going!",
+      });
+      setActiveModule(null);
+    },
+  });
 
   const handleEnrollCourse = (course: any) => {
-    setEnrolledCourses(prev => new Set(prev).add(course.id));
+    enrollMutation.mutate(course);
     setSelectedCourse(null);
   };
 
@@ -236,6 +297,25 @@ export default function LearningPaths() {
 
   const handleStartModule = (module: any) => {
     setActiveModule(module);
+  };
+
+  const handleCompleteModule = () => {
+    if (activeModule && activeCourse) {
+      completeMutation.mutate({
+        courseId: activeCourse.id,
+        moduleId: activeModule.id,
+        moduleTitle: activeModule.title,
+      });
+    }
+  };
+
+  const isModuleCompleted = (moduleId: number) => {
+    return completedModules.some((c: any) => c.moduleId === moduleId);
+  };
+
+  const getCourseProgress = (courseId: number) => {
+    const enrollment = enrollments.find((e: any) => e.courseId === courseId);
+    return enrollment?.progress || 0;
   };
 
   const getModuleIcon = (type: string) => {
@@ -465,9 +545,14 @@ export default function LearningPaths() {
                             <Button variant="outline" className="flex-1" onClick={() => setActiveModule(null)}>
                               Back to Modules
                             </Button>
-                            <Button className="flex-1 bg-green-600 hover:bg-green-700" data-testid="mark-complete">
+                            <Button 
+                              className="flex-1 bg-green-600 hover:bg-green-700" 
+                              onClick={handleCompleteModule}
+                              disabled={completeMutation.isPending || isModuleCompleted(activeModule.id)}
+                              data-testid="mark-complete"
+                            >
                               <CheckCircle className="h-4 w-4 mr-2" />
-                              Mark as Complete
+                              {isModuleCompleted(activeModule.id) ? 'Completed' : 'Mark as Complete'}
                             </Button>
                           </div>
                         </div>
@@ -512,52 +597,61 @@ export default function LearningPaths() {
                     <div className="mb-6">
                       <div className="flex justify-between text-sm mb-2">
                         <span className="font-medium">Course Progress</span>
-                        <span className="text-slate-600">{activeCourse.progress}% Complete</span>
+                        <span className="text-slate-600">{Math.round(getCourseProgress(activeCourse.id))}% Complete</span>
                       </div>
-                      <Progress value={activeCourse.progress} className="h-2" />
+                      <Progress value={getCourseProgress(activeCourse.id)} className="h-2" />
                     </div>
 
                     <h3 className="text-xl font-semibold mb-4">Course Modules</h3>
                     
                     <div className="space-y-3">
-                      {generateCourseModules(activeCourse).map((module) => (
-                        <Card 
-                          key={module.id} 
-                          className="hover:shadow-md transition-shadow cursor-pointer border-slate-200"
-                          data-testid={`module-${module.id}`}
-                        >
-                          <CardContent className="p-4">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3 flex-1">
-                                <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
-                                  {getModuleIcon(module.type)}
-                                </div>
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-slate-900">{module.title}</h4>
-                                  <div className="flex items-center gap-3 mt-1">
-                                    <span className="text-xs text-slate-500">
-                                      <Clock className="h-3 w-3 inline mr-1" />
-                                      {module.duration}
-                                    </span>
-                                    <span className="text-xs text-slate-500 capitalize">
-                                      {module.type}
-                                    </span>
+                      {generateCourseModules(activeCourse).map((module) => {
+                        const completed = isModuleCompleted(module.id);
+                        return (
+                          <Card 
+                            key={module.id} 
+                            className={`hover:shadow-md transition-shadow cursor-pointer ${completed ? 'border-green-300 bg-green-50' : 'border-slate-200'}`}
+                            data-testid={`module-${module.id}`}
+                          >
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3 flex-1">
+                                  <div className={`p-2 rounded-lg ${completed ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'}`}>
+                                    {completed ? <CheckCircle className="h-4 w-4" /> : getModuleIcon(module.type)}
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-medium text-slate-900">{module.title}</h4>
+                                    <div className="flex items-center gap-3 mt-1">
+                                      <span className="text-xs text-slate-500">
+                                        <Clock className="h-3 w-3 inline mr-1" />
+                                        {module.duration}
+                                      </span>
+                                      <span className="text-xs text-slate-500 capitalize">
+                                        {module.type}
+                                      </span>
+                                      {completed && (
+                                        <Badge className="bg-green-100 text-green-700 text-xs">
+                                          Completed
+                                        </Badge>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
+                                <Button 
+                                  size="sm" 
+                                  className="ml-4"
+                                  variant={completed ? "outline" : "default"}
+                                  onClick={() => handleStartModule(module)}
+                                  data-testid={`start-module-${module.id}`}
+                                >
+                                  <PlayCircle className="h-4 w-4 mr-2" />
+                                  {completed ? 'Review' : 'Start'}
+                                </Button>
                               </div>
-                              <Button 
-                                size="sm" 
-                                className="ml-4"
-                                onClick={() => handleStartModule(module)}
-                                data-testid={`start-module-${module.id}`}
-                              >
-                                <PlayCircle className="h-4 w-4 mr-2" />
-                                Start
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
                     </div>
                   </CardContent>
                 </Card>
@@ -705,9 +799,9 @@ export default function LearningPaths() {
                                     <div className="space-y-2">
                                       <div className="flex justify-between text-xs text-slate-600">
                                         <span>Progress</span>
-                                        <span>{course.progress}%</span>
+                                        <span>{Math.round(getCourseProgress(course.id))}%</span>
                                       </div>
-                                      <Progress value={course.progress} className="h-1" />
+                                      <Progress value={getCourseProgress(course.id)} className="h-1" />
                                       <Button 
                                         size="sm" 
                                         className="w-full mt-2" 
