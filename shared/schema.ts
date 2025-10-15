@@ -192,6 +192,29 @@ export const learnerProfiles = pgTable("learner_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Course enrollments table
+export const courseEnrollments = pgTable("course_enrollments", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull(), // reference to frontend course ID (1-38)
+  courseTitle: varchar("course_title").notNull(),
+  totalModules: integer("total_modules").notNull(),
+  completedModules: integer("completed_modules").default(0),
+  progress: real("progress").default(0), // 0-100
+  enrolledAt: timestamp("enrolled_at").defaultNow(),
+  lastAccessedAt: timestamp("last_accessed_at").defaultNow(),
+});
+
+// Module completions table
+export const moduleCompletions = pgTable("module_completions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull(),
+  moduleId: integer("module_id").notNull(),
+  moduleTitle: varchar("module_title").notNull(),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   courses: many(courses),
@@ -204,6 +227,22 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   studyBuddyChats: many(studyBuddyChats),
   diagnosticQuizzes: many(diagnosticQuizzes),
   learnerProfile: one(learnerProfiles),
+  courseEnrollments: many(courseEnrollments),
+  moduleCompletions: many(moduleCompletions),
+}));
+
+export const courseEnrollmentsRelations = relations(courseEnrollments, ({ one }) => ({
+  user: one(users, {
+    fields: [courseEnrollments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const moduleCompletionsRelations = relations(moduleCompletions, ({ one }) => ({
+  user: one(users, {
+    fields: [moduleCompletions.userId],
+    references: [users.id],
+  }),
 }));
 
 export const coursesRelations = relations(courses, ({ one }) => ({
@@ -348,6 +387,17 @@ export const insertLearnerProfileSchema = createInsertSchema(learnerProfiles).om
   updatedAt: true,
 });
 
+export const insertCourseEnrollmentSchema = createInsertSchema(courseEnrollments).omit({
+  id: true,
+  enrolledAt: true,
+  lastAccessedAt: true,
+});
+
+export const insertModuleCompletionSchema = createInsertSchema(moduleCompletions).omit({
+  id: true,
+  completedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -380,3 +430,9 @@ export type QuizQuestion = typeof quizQuestions.$inferSelect;
 
 export type InsertLearnerProfile = z.infer<typeof insertLearnerProfileSchema>;
 export type LearnerProfile = typeof learnerProfiles.$inferSelect;
+
+export type InsertCourseEnrollment = z.infer<typeof insertCourseEnrollmentSchema>;
+export type CourseEnrollment = typeof courseEnrollments.$inferSelect;
+
+export type InsertModuleCompletion = z.infer<typeof insertModuleCompletionSchema>;
+export type ModuleCompletion = typeof moduleCompletions.$inferSelect;
