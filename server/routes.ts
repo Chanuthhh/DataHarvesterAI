@@ -2242,6 +2242,188 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Module performance endpoints (adaptive difficulty)
+  app.post('/api/module-performance', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      // Map camelCase to database column names
+      const performance = await storage.createModulePerformance({
+        userId,
+        courseId: req.body.courseId,
+        moduleId: req.body.moduleId,
+        moduleTitle: req.body.moduleTitle,
+        timeSpentSeconds: req.body.timeSpent || req.body.timeSpentSeconds,
+        attempts: req.body.attempts || 1,
+        quizScore: req.body.quizScore,
+        strugglingIndicator: req.body.strugglingIndicator || false,
+      });
+      
+      res.json(performance);
+    } catch (error) {
+      console.error("Error saving module performance:", error);
+      res.status(500).json({ message: "Failed to save performance data" });
+    }
+  });
+
+  app.get('/api/module-performance/:courseId', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      const courseId = parseInt(req.params.courseId);
+      const history = await storage.getModulePerformanceHistory(userId, courseId);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching performance history:", error);
+      res.status(500).json({ message: "Failed to fetch performance history" });
+    }
+  });
+
+  app.get('/api/recommended-difficulty/:courseId', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      const courseId = parseInt(req.params.courseId);
+      const recommendation = await storage.getRecommendedDifficulty(userId, courseId);
+      res.json({ recommendation });
+    } catch (error) {
+      console.error("Error getting difficulty recommendation:", error);
+      res.status(500).json({ message: "Failed to get recommendation" });
+    }
+  });
+
+  // Course review endpoints
+  app.post('/api/course-reviews', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      // Check if user already reviewed this course
+      const existing = await storage.getUserCourseReview(userId, req.body.courseId);
+      if (existing) {
+        // Update existing review
+        const updated = await storage.updateCourseReview(existing.id, req.body);
+        return res.json(updated);
+      }
+      
+      const review = await storage.createCourseReview({
+        ...req.body,
+        userId,
+      });
+      
+      res.json(review);
+    } catch (error) {
+      console.error("Error creating course review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  app.get('/api/course-reviews/:courseId', async (req: any, res) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      const reviews = await storage.getCourseReviews(courseId);
+      const averageRating = await storage.getCourseAverageRating(courseId);
+      
+      res.json({ reviews, averageRating });
+    } catch (error) {
+      console.error("Error fetching course reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  // Platform feedback endpoints
+  app.post('/api/platform-feedback', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      const feedback = await storage.createPlatformFeedback({
+        ...req.body,
+        userId,
+      });
+      
+      res.json(feedback);
+    } catch (error) {
+      console.error("Error submitting feedback:", error);
+      res.status(500).json({ message: "Failed to submit feedback" });
+    }
+  });
+
+  // Satisfaction survey endpoints
+  app.post('/api/satisfaction-surveys', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      const survey = await storage.createSatisfactionSurvey({
+        ...req.body,
+        userId,
+      });
+      
+      res.json(survey);
+    } catch (error) {
+      console.error("Error submitting survey:", error);
+      res.status(500).json({ message: "Failed to submit survey" });
+    }
+  });
+
+  app.get('/api/satisfaction-surveys', async (req: any, res) => {
+    try {
+      let userId = req.user?.claims?.sub || 'demo-user';
+      
+      if (userId === 'demo-user') {
+        const [existingDemoUser] = await db.select().from(users).where(eq(users.email, 'demo@adaptivelearn.com'));
+        if (existingDemoUser) userId = existingDemoUser.id;
+      }
+      
+      const surveys = await storage.getUserSurveys(userId);
+      res.json(surveys);
+    } catch (error) {
+      console.error("Error fetching surveys:", error);
+      res.status(500).json({ message: "Failed to fetch surveys" });
+    }
+  });
+
+  app.get('/api/platform-stats', async (req: any, res) => {
+    try {
+      const avgSatisfaction = await storage.getAverageSatisfaction();
+      res.json({ 
+        averageSatisfaction: avgSatisfaction,
+        status: 'healthy'
+      });
+    } catch (error) {
+      console.error("Error fetching platform stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

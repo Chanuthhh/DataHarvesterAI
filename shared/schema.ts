@@ -215,6 +215,75 @@ export const moduleCompletions = pgTable("module_completions", {
   completedAt: timestamp("completed_at").defaultNow(),
 });
 
+// Module performance tracking for adaptive difficulty
+export const modulePerformance = pgTable("module_performance", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull(),
+  moduleId: integer("module_id").notNull(),
+  timeSpentSeconds: integer("time_spent_seconds").notNull(), // time spent on module
+  attempts: integer("attempts").default(1), // number of attempts
+  quizScore: integer("quiz_score"), // 0-100 if module has quiz
+  strugglingIndicator: boolean("struggling_indicator").default(false), // true if user is struggling
+  recommendedDifficulty: varchar("recommended_difficulty"), // "easier", "same", "harder"
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Course ratings and reviews
+export const courseReviews = pgTable("course_reviews", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull(),
+  courseTitle: varchar("course_title").notNull(),
+  rating: integer("rating").notNull(), // 1-5 stars
+  review: text("review"),
+  contentQuality: integer("content_quality"), // 1-5
+  difficultyRating: integer("difficulty_rating"), // 1-5 (1=too easy, 5=too hard)
+  wouldRecommend: boolean("would_recommend").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User feedback for platform improvement
+export const platformFeedback = pgTable("platform_feedback", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  feedbackType: varchar("feedback_type").notNull(), // "bug", "feature", "improvement", "general"
+  category: varchar("category"), // "ui", "content", "performance", "other"
+  message: text("message").notNull(),
+  rating: integer("rating"), // 1-5 overall satisfaction
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Learning outcome metrics
+export const learningOutcomes = pgTable("learning_outcomes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull(),
+  skillImprovement: jsonb("skill_improvement").$type<Record<string, number>>(), // {"python": +15, "javascript": +20}
+  preAssessmentScore: integer("pre_assessment_score"), // 0-100
+  postAssessmentScore: integer("post_assessment_score"), // 0-100
+  completionTime: integer("completion_time"), // days taken to complete
+  retentionScore: integer("retention_score"), // 0-100, measured after time
+  appliedSkills: boolean("applied_skills").default(false), // did user apply skills in project
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User satisfaction surveys
+export const satisfactionSurveys = pgTable("satisfaction_surveys", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  surveyType: varchar("survey_type").notNull(), // "onboarding", "course_completion", "quarterly"
+  overallSatisfaction: integer("overall_satisfaction").notNull(), // 1-5
+  easeOfUse: integer("ease_of_use"), // 1-5
+  contentQuality: integer("content_quality"), // 1-5
+  recommendationLikelihood: integer("recommendation_likelihood"), // 0-10 NPS score
+  mostValuableFeature: varchar("most_valuable_feature"),
+  leastValuableFeature: varchar("least_valuable_feature"),
+  suggestions: text("suggestions"),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   courses: many(courses),
@@ -229,6 +298,11 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   learnerProfile: one(learnerProfiles),
   courseEnrollments: many(courseEnrollments),
   moduleCompletions: many(moduleCompletions),
+  modulePerformance: many(modulePerformance),
+  courseReviews: many(courseReviews),
+  platformFeedback: many(platformFeedback),
+  learningOutcomes: many(learningOutcomes),
+  satisfactionSurveys: many(satisfactionSurveys),
 }));
 
 export const courseEnrollmentsRelations = relations(courseEnrollments, ({ one }) => ({
@@ -322,6 +396,41 @@ export const learnerProfilesRelations = relations(learnerProfiles, ({ one }) => 
   }),
 }));
 
+export const modulePerformanceRelations = relations(modulePerformance, ({ one }) => ({
+  user: one(users, {
+    fields: [modulePerformance.userId],
+    references: [users.id],
+  }),
+}));
+
+export const courseReviewsRelations = relations(courseReviews, ({ one }) => ({
+  user: one(users, {
+    fields: [courseReviews.userId],
+    references: [users.id],
+  }),
+}));
+
+export const platformFeedbackRelations = relations(platformFeedback, ({ one }) => ({
+  user: one(users, {
+    fields: [platformFeedback.userId],
+    references: [users.id],
+  }),
+}));
+
+export const learningOutcomesRelations = relations(learningOutcomes, ({ one }) => ({
+  user: one(users, {
+    fields: [learningOutcomes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const satisfactionSurveysRelations = relations(satisfactionSurveys, ({ one }) => ({
+  user: one(users, {
+    fields: [satisfactionSurveys.userId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertCourseSchema = createInsertSchema(courses).omit({
   id: true,
@@ -398,6 +507,32 @@ export const insertModuleCompletionSchema = createInsertSchema(moduleCompletions
   completedAt: true,
 });
 
+export const insertModulePerformanceSchema = createInsertSchema(modulePerformance).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCourseReviewSchema = createInsertSchema(courseReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPlatformFeedbackSchema = createInsertSchema(platformFeedback).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLearningOutcomeSchema = createInsertSchema(learningOutcomes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSatisfactionSurveySchema = createInsertSchema(satisfactionSurveys).omit({
+  id: true,
+  completedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -436,3 +571,18 @@ export type CourseEnrollment = typeof courseEnrollments.$inferSelect;
 
 export type InsertModuleCompletion = z.infer<typeof insertModuleCompletionSchema>;
 export type ModuleCompletion = typeof moduleCompletions.$inferSelect;
+
+export type InsertModulePerformance = z.infer<typeof insertModulePerformanceSchema>;
+export type ModulePerformance = typeof modulePerformance.$inferSelect;
+
+export type InsertCourseReview = z.infer<typeof insertCourseReviewSchema>;
+export type CourseReview = typeof courseReviews.$inferSelect;
+
+export type InsertPlatformFeedback = z.infer<typeof insertPlatformFeedbackSchema>;
+export type PlatformFeedback = typeof platformFeedback.$inferSelect;
+
+export type InsertLearningOutcome = z.infer<typeof insertLearningOutcomeSchema>;
+export type LearningOutcome = typeof learningOutcomes.$inferSelect;
+
+export type InsertSatisfactionSurvey = z.infer<typeof insertSatisfactionSurveySchema>;
+export type SatisfactionSurvey = typeof satisfactionSurveys.$inferSelect;

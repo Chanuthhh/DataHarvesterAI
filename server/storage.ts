@@ -14,6 +14,11 @@ import {
   learnerProfiles,
   courseEnrollments,
   moduleCompletions,
+  modulePerformance,
+  courseReviews,
+  platformFeedback,
+  learningOutcomes,
+  satisfactionSurveys,
   type User,
   type UpsertUser,
   type Course,
@@ -44,6 +49,16 @@ import {
   type InsertCourseEnrollment,
   type ModuleCompletion,
   type InsertModuleCompletion,
+  type ModulePerformance,
+  type InsertModulePerformance,
+  type CourseReview,
+  type InsertCourseReview,
+  type PlatformFeedback,
+  type InsertPlatformFeedback,
+  type LearningOutcome,
+  type InsertLearningOutcome,
+  type SatisfactionSurvey,
+  type InsertSatisfactionSurvey,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -133,6 +148,32 @@ export interface IStorage {
   getModuleCompletions(userId: string, courseId: number): Promise<any[]>;
   getModuleCompletion(userId: string, courseId: number, moduleId: number): Promise<any | undefined>;
   createModuleCompletion(completion: any): Promise<any>;
+  
+  // Module performance operations (adaptive difficulty)
+  createModulePerformance(performance: InsertModulePerformance): Promise<ModulePerformance>;
+  getModulePerformanceHistory(userId: string, courseId: number): Promise<ModulePerformance[]>;
+  getRecommendedDifficulty(userId: string, courseId: number): Promise<string>;
+  
+  // Course review operations
+  getCourseReviews(courseId: number): Promise<CourseReview[]>;
+  getUserCourseReview(userId: string, courseId: number): Promise<CourseReview | undefined>;
+  createCourseReview(review: InsertCourseReview): Promise<CourseReview>;
+  updateCourseReview(id: number, review: Partial<InsertCourseReview>): Promise<CourseReview>;
+  getCourseAverageRating(courseId: number): Promise<number>;
+  
+  // Platform feedback operations
+  createPlatformFeedback(feedback: InsertPlatformFeedback): Promise<PlatformFeedback>;
+  getPlatformFeedback(limit?: number): Promise<PlatformFeedback[]>;
+  
+  // Learning outcome operations
+  createLearningOutcome(outcome: InsertLearningOutcome): Promise<LearningOutcome>;
+  getLearningOutcome(userId: string, courseId: number): Promise<LearningOutcome | undefined>;
+  updateLearningOutcome(id: number, outcome: Partial<InsertLearningOutcome>): Promise<LearningOutcome>;
+  
+  // Satisfaction survey operations
+  createSatisfactionSurvey(survey: InsertSatisfactionSurvey): Promise<SatisfactionSurvey>;
+  getUserSurveys(userId: string): Promise<SatisfactionSurvey[]>;
+  getAverageSatisfaction(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -676,6 +717,175 @@ export class DatabaseStorage implements IStorage {
       .values(completion)
       .returning();
     return newCompletion;
+  }
+  
+  // Module performance operations (adaptive difficulty)
+  async createModulePerformance(performance: InsertModulePerformance): Promise<ModulePerformance> {
+    const [newPerformance] = await db
+      .insert(modulePerformance)
+      .values(performance)
+      .returning();
+    return newPerformance;
+  }
+  
+  async getModulePerformanceHistory(userId: string, courseId: number): Promise<ModulePerformance[]> {
+    return await db
+      .select()
+      .from(modulePerformance)
+      .where(
+        and(
+          eq(modulePerformance.userId, userId),
+          eq(modulePerformance.courseId, courseId)
+        )
+      )
+      .orderBy(desc(modulePerformance.createdAt));
+  }
+  
+  async getRecommendedDifficulty(userId: string, courseId: number): Promise<string> {
+    const performances = await this.getModulePerformanceHistory(userId, courseId);
+    
+    if (performances.length === 0) return "same";
+    
+    // Analyze recent performance (last 3 modules)
+    const recentPerformances = performances.slice(0, 3);
+    let strugglingCount = 0;
+    let excellingCount = 0;
+    
+    for (const perf of recentPerformances) {
+      if (perf.strugglingIndicator || (perf.quizScore && perf.quizScore < 60)) {
+        strugglingCount++;
+      } else if (perf.quizScore && perf.quizScore > 85 && perf.attempts === 1) {
+        excellingCount++;
+      }
+    }
+    
+    // Recommend difficulty adjustment
+    if (strugglingCount >= 2) return "easier";
+    if (excellingCount >= 2) return "harder";
+    return "same";
+  }
+  
+  // Course review operations
+  async getCourseReviews(courseId: number): Promise<CourseReview[]> {
+    return await db
+      .select()
+      .from(courseReviews)
+      .where(eq(courseReviews.courseId, courseId))
+      .orderBy(desc(courseReviews.createdAt));
+  }
+  
+  async getUserCourseReview(userId: string, courseId: number): Promise<CourseReview | undefined> {
+    const [review] = await db
+      .select()
+      .from(courseReviews)
+      .where(
+        and(
+          eq(courseReviews.userId, userId),
+          eq(courseReviews.courseId, courseId)
+        )
+      );
+    return review;
+  }
+  
+  async createCourseReview(review: InsertCourseReview): Promise<CourseReview> {
+    const [newReview] = await db
+      .insert(courseReviews)
+      .values(review)
+      .returning();
+    return newReview;
+  }
+  
+  async updateCourseReview(id: number, review: Partial<InsertCourseReview>): Promise<CourseReview> {
+    const [updatedReview] = await db
+      .update(courseReviews)
+      .set({ ...review, updatedAt: new Date() })
+      .where(eq(courseReviews.id, id))
+      .returning();
+    return updatedReview;
+  }
+  
+  async getCourseAverageRating(courseId: number): Promise<number> {
+    const reviews = await this.getCourseReviews(courseId);
+    if (reviews.length === 0) return 0;
+    
+    const sum = reviews.reduce((acc, review) => acc + review.rating, 0);
+    return Math.round((sum / reviews.length) * 10) / 10; // Round to 1 decimal
+  }
+  
+  // Platform feedback operations
+  async createPlatformFeedback(feedback: InsertPlatformFeedback): Promise<PlatformFeedback> {
+    const [newFeedback] = await db
+      .insert(platformFeedback)
+      .values(feedback)
+      .returning();
+    return newFeedback;
+  }
+  
+  async getPlatformFeedback(limit: number = 50): Promise<PlatformFeedback[]> {
+    return await db
+      .select()
+      .from(platformFeedback)
+      .orderBy(desc(platformFeedback.createdAt))
+      .limit(limit);
+  }
+  
+  // Learning outcome operations
+  async createLearningOutcome(outcome: InsertLearningOutcome): Promise<LearningOutcome> {
+    const [newOutcome] = await db
+      .insert(learningOutcomes)
+      .values(outcome)
+      .returning();
+    return newOutcome;
+  }
+  
+  async getLearningOutcome(userId: string, courseId: number): Promise<LearningOutcome | undefined> {
+    const [outcome] = await db
+      .select()
+      .from(learningOutcomes)
+      .where(
+        and(
+          eq(learningOutcomes.userId, userId),
+          eq(learningOutcomes.courseId, courseId)
+        )
+      );
+    return outcome;
+  }
+  
+  async updateLearningOutcome(id: number, outcome: Partial<InsertLearningOutcome>): Promise<LearningOutcome> {
+    const [updatedOutcome] = await db
+      .update(learningOutcomes)
+      .set(outcome)
+      .where(eq(learningOutcomes.id, id))
+      .returning();
+    return updatedOutcome;
+  }
+  
+  // Satisfaction survey operations
+  async createSatisfactionSurvey(survey: InsertSatisfactionSurvey): Promise<SatisfactionSurvey> {
+    const [newSurvey] = await db
+      .insert(satisfactionSurveys)
+      .values(survey)
+      .returning();
+    return newSurvey;
+  }
+  
+  async getUserSurveys(userId: string): Promise<SatisfactionSurvey[]> {
+    return await db
+      .select()
+      .from(satisfactionSurveys)
+      .where(eq(satisfactionSurveys.userId, userId))
+      .orderBy(desc(satisfactionSurveys.completedAt));
+  }
+  
+  async getAverageSatisfaction(): Promise<number> {
+    const surveys = await db
+      .select()
+      .from(satisfactionSurveys);
+    
+    if (surveys.length === 0) return 0;
+    
+    const sum = surveys.reduce((acc, survey) => acc + survey.overallSatisfaction, 0);
+    return Math.round((sum / surveys.length) * 10) / 10; // Round to 1 decimal
   }
 }
 
