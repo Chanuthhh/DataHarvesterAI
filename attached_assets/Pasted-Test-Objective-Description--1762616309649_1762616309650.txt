@@ -1,0 +1,29 @@
+Test Objective	                                    Description	                                                         Expected Outcome
+Validate authentication process	    Check secure login and session handling	                        User can log in and remain authenticated during a session
+Verify diagnostic quiz flow	    Ensure questions load and responses submit correctly	        All 20 questions load; answers submitted successfully
+Confirm AI recommendation	    Test GPT-4 response accuracy and relevance	                        Personalized learning path generated correctly
+Check dashboard functionality	    Ensure user statistics and recommendations appear accurately	Dashboard reflects real-time updates
+Evaluate performance	            Test speed and response under normal load	                        All API calls respond within 2 seconds
+Verify data integrity	            Ensure quiz and progress data are stored and retrieved accurately	Database records match user actions
+
+
+
+
+
+
+Test ID	Test Scenario	                 Test Steps	                               Expected Result	                          Actual Result	              Status
+TC01	User Login	        Enter valid credentials and click “Sign In”	Redirects to Diagnostic Quiz page	       Redirects correctly	        Pass
+TC02	Invalid Login	        Enter wrong email or password	                Displays “Invalid credentials” message	       Error displayed correctly	Pass
+TC03	Diagnostic Quiz Start	Click “Start Quiz” on dashboard	                Loads 20 random questions	                Questions loaded successfully	Pass
+TC04	Submit Quiz	        Complete quiz and click “Submit”	        Submits answers and triggers AI analysis	Results processed and saved	Pass
+TC05	AI Recommendations	After submission, view dashboard	        Displays personalized skill recommendations	Correct data displayed	        Pass
+TC06	Progress Tracking	Complete multiple modules	                Progress bar updates dynamically	        Progress displayed accurately	Pass
+TC07	Logout	                Click “Logout” button	                        Session terminated and redirected to home	Redirected correctly	        Pass
+TC08	API Integration	        Fetch course list via endpoint	                Returns course data in JSON format	        Response successful	        Pass
+TC09	Database Consistency	Submit quiz twice	                        Stores unique records without duplication	Verified in PostgreSQL	        Pass
+TC10	Load Test	        Access system with multiple users	        All requests respond within 2s	                Performance stable	        Pass
+
+
+
+
+the aboe given are two tables of Overall test plan and Test Cases Done During Validation  give me the corresponding evidence to it
