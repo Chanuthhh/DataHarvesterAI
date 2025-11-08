@@ -33,13 +33,32 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
+      // Validate credentials
+      const validEmail = "nkurama365@gmail.com";
+      const validPassword = "Kurama_1863";
+      
+      if (data.email !== validEmail || data.password !== validPassword) {
+        toast({
+          title: "Invalid Login",
+          description: "Incorrect email or password. Please try again.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+      
       // Store user email in localStorage for demo mode
       localStorage.setItem("userEmail", data.email);
       
       // Dispatch custom event to notify other components
       window.dispatchEvent(new Event('userEmailChanged'));
       
-      // For demo mode, redirect to diagnostic quiz
+      // Successful login - redirect to diagnostic quiz
+      toast({
+        title: "Welcome!",
+        description: "Successfully signed in to AdaptiveLearn",
+      });
+      
       setLocation("/diagnostic-quiz");
     } catch (error) {
       toast({
