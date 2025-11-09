@@ -2,10 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertStudyGroupSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema, users } from "@shared/schema";
+import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSchema, insertStudyGroupSchema, insertChatMessageSchema, insertActivitySchema, insertUserProfileSchema, insertAchievementSchema, insertStudyBuddyChatSchema, users, courseEnrollments, courseReviews, platformFeedback, satisfactionSurveys } from "@shared/schema";
 import { analyzeDataWithAI } from "./openai";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 // Helper functions for diagnostic quiz
 function createSampleQuestions(subject: string) {
@@ -2252,16 +2252,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (existingDemoUser) userId = existingDemoUser.id;
       }
       
+      // Calculate struggling indicator and recommended difficulty
+      const avgTimePerModule = 900; // 15 minutes
+      const timeSpent = req.body.timeSpent || req.body.timeSpentSeconds;
+      const attempts = req.body.attempts || 1;
+      const quizScore = req.body.quizScore;
+      
+      const strugglingIndicator = 
+        attempts > 2 || 
+        timeSpent > avgTimePerModule * 1.5 ||
+        (quizScore !== undefined && quizScore < 60);
+      
+      let recommendedDifficulty = "same";
+      if (strugglingIndicator) {
+        recommendedDifficulty = "easier";
+      } else if (quizScore !== undefined && quizScore >= 85 && attempts === 1) {
+        recommendedDifficulty = "harder";
+      }
+      
       // Map camelCase to database column names
       const performance = await storage.createModulePerformance({
         userId,
         courseId: req.body.courseId,
         moduleId: req.body.moduleId,
-        moduleTitle: req.body.moduleTitle,
-        timeSpentSeconds: req.body.timeSpent || req.body.timeSpentSeconds,
-        attempts: req.body.attempts || 1,
-        quizScore: req.body.quizScore,
-        strugglingIndicator: req.body.strugglingIndicator || false,
+        timeSpentSeconds: timeSpent,
+        attempts,
+        quizScore,
+        strugglingIndicator,
+        recommendedDifficulty,
       });
       
       res.json(performance);
@@ -2413,8 +2431,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/platform-stats', async (req: any, res) => {
     try {
+      // Get comprehensive platform statistics
+      const [enrollmentsCount] = await db.select({ count: sql<number>`count(*)::int` }).from(courseEnrollments);
+      const [reviewsCount] = await db.select({ count: sql<number>`count(*)::int` }).from(courseReviews);
+      const [feedbackCount] = await db.select({ count: sql<number>`count(*)::int` }).from(platformFeedback);
+      
+      // Calculate average rating from reviews
+      const reviews = await db.select().from(courseReviews);
+      const averageRating = reviews.length > 0 
+        ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10
+        : 0;
+      
+      // Calculate average NPS from surveys
+      const surveys = await db.select().from(satisfactionSurveys);
+      const averageNPS = surveys.length > 0
+        ? Math.round((surveys.reduce((sum, s) => sum + (s.recommendationLikelihood || 0), 0) / surveys.length) * 10) / 10
+        : 0;
+      
       const avgSatisfaction = await storage.getAverageSatisfaction();
+      
       res.json({ 
+        totalEnrollments: enrollmentsCount.count || 0,
+        totalReviews: reviewsCount.count || 0,
+        averageRating,
+        totalFeedback: feedbackCount.count || 0,
+        averageNPS,
         averageSatisfaction: avgSatisfaction,
         status: 'healthy'
       });
