@@ -6,6 +6,8 @@ import { insertCourseSchema, insertLearningPathSchema, insertSkillAssessmentSche
 import { analyzeDataWithAI } from "./openai";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
+import bcrypt from "bcrypt";
+import { z } from "zod";
 
 // Helper functions for diagnostic quiz
 function createSampleQuestions(subject: string) {
@@ -2462,6 +2464,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching platform stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Email/Password Authentication Endpoints
+  const registerSchema = z.object({
+    email: z.string().email("Invalid email format"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+  });
+
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const validationResult = registerSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { email, password, firstName, lastName } = validationResult.data;
+
+      // Check if user already exists
+      const [existingUser] = await db.select().from(users).where(eq(users.email, email));
+      if (existingUser) {
+        return res.status(409).json({ message: "Email already registered" });
+      }
+
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create new user
+      const userId = `user_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      const [newUser] = await db.insert(users).values({
+        id: userId,
+        email,
+        password: hashedPassword,
+        firstName: firstName || null,
+        lastName: lastName || null,
+        role: 'user',
+      }).returning();
+
+      // Set session
+      (req as any).session.userId = newUser.id;
+      (req as any).session.user = {
+        id: newUser.id,
+        email: newUser.email,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+      };
+
+      res.json({
+        success: true,
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName,
+        }
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  const signInSchema = z.object({
+    email: z.string().email("Invalid email format"),
+    password: z.string().min(1, "Password is required"),
+  });
+
+  app.post('/api/auth/signin', async (req, res) => {
+    try {
+      const validationResult = signInSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { email, password } = validationResult.data;
+
+      // Find user by email
+      const [user] = await db.select().from(users).where(eq(users.email, email));
+      if (!user || !user.password) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Verify password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Set session
+      (req as any).session.userId = user.id;
+      (req as any).session.user = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      };
+
+      res.json({
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+        }
+      });
+    } catch (error) {
+      console.error("Sign-in error:", error);
+      res.status(500).json({ message: "Sign-in failed" });
+    }
+  });
+
+  app.post('/api/auth/signout', async (req, res) => {
+    try {
+      (req as any).session.destroy((err: any) => {
+        if (err) {
+          return res.status(500).json({ message: "Sign-out failed" });
+        }
+        res.json({ success: true, message: "Signed out successfully" });
+      });
+    } catch (error) {
+      console.error("Sign-out error:", error);
+      res.status(500).json({ message: "Sign-out failed" });
     }
   });
 
