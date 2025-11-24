@@ -11,6 +11,7 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 
 const signInSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -33,37 +34,32 @@ export default function SignIn() {
   const onSubmit = async (data: z.infer<typeof signInSchema>) => {
     setIsLoading(true);
     try {
-      // Validate credentials
-      const validEmail = "nkurama365@gmail.com";
-      const validPassword = "Kurama_1863";
-      
-      if (data.email !== validEmail || data.password !== validPassword) {
-        toast({
-          title: "Invalid Login",
-          description: "Incorrect email or password. Please try again.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
-      
-      // Store user email in localStorage for demo mode
-      localStorage.setItem("userEmail", data.email);
-      
-      // Dispatch custom event to notify other components
-      window.dispatchEvent(new Event('userEmailChanged'));
-      
-      // Successful login - redirect to diagnostic quiz
-      toast({
-        title: "Welcome!",
-        description: "Successfully signed in to AdaptiveLearn",
+      const response = await apiRequest("POST", "/api/auth/signin", {
+        email: data.email,
+        password: data.password,
       });
-      
-      setLocation("/diagnostic-quiz");
-    } catch (error) {
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Store user email in localStorage
+        localStorage.setItem("userEmail", data.email);
+        
+        // Dispatch custom event to notify other components
+        window.dispatchEvent(new Event('userEmailChanged'));
+        
+        // Successful login - redirect to diagnostic quiz
+        toast({
+          title: "Welcome!",
+          description: "Successfully signed in to AdaptiveLearn",
+        });
+        
+        setLocation("/diagnostic-quiz");
+      }
+    } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to sign in. Please try again.",
+        title: "Invalid Login",
+        description: error.message || "Incorrect email or password. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -212,7 +208,14 @@ export default function SignIn() {
                 </Form>
 
                 <div className="text-center text-sm text-slate-600">
-                  Don't have an account? Contact support for registration.
+                  Don't have an account?{" "}
+                  <button 
+                    onClick={() => setLocation("/register")}
+                    className="text-blue-600 hover:underline font-medium"
+                    data-testid="link-register"
+                  >
+                    Create one now
+                  </button>
                 </div>
               </CardContent>
             </Card>

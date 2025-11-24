@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import SignIn from "@/pages/SignIn";
+import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
 import Courses from "@/pages/Courses";
 import LearningPaths from "@/pages/LearningPaths";
@@ -23,6 +24,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/signin" component={SignIn} />
+      <Route path="/register" component={Register} />
       <Route path="/diagnostic-quiz" component={DiagnosticQuiz} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/courses" component={Courses} />
